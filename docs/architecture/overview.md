@@ -1,6 +1,8 @@
 # Architecture
 
-La V1 suit une architecture hexagonale simplifiée :
+Cette page résume les flux. Le dossier de référence est [arc42](README.md).
+
+Le serveur suit une architecture hexagonale simplifiée :
 
 ```text
 src/
@@ -8,7 +10,8 @@ src/
 ├── application/     cas d’usage et ports
 ├── infrastructure/ adaptateurs SearXNG, Crawl4AI, SQLite, YAML, DNS et horloge
 ├── presentation/    outils et transport MCP STDIO
-└── bootstrap/       composition et démarrage
+├── bootstrap/       composition et démarrage du serveur
+└── cli/             commandes du catalogue
 ```
 
 Le domaine ne dépend ni du SDK MCP, ni de SearXNG, Crawl4AI, SQLite, Docker, YAML ou Zod. Les dépendances pointent vers l’intérieur : la présentation appelle les cas d’usage, et les adaptateurs implémentent les ports applicatifs.
@@ -24,6 +27,7 @@ concret, et les couches infrastructure/presentation ne remontent jamais vers boo
 - `OfficialSourceRegistry` : identification et priorité des sources ;
 - `UrlSecurityPolicy` : validation SSRF avant extraction ;
 - `DnsResolver` : résolution complète et injectable de toutes les adresses ;
+- `SearchHistoryRepository` : journal local opt-in ;
 - `Clock` : temps injectable pour les TTL et tests ;
 - `Telemetry` : événements structurés corrélés par `requestId` ;
 - `Logger` : diagnostics structurés et télémétrie sur `stderr`.
@@ -41,7 +45,7 @@ réponse. Si plusieurs adresses publiques ont été validées, un échec de conn
 l’adresse suivante sans nouvelle résolution DNS. L’historique de throttling par origine est conservé
 dans un cache LRU borné afin qu’un processus long ne retienne pas un nombre illimité d’origines.
 
-Le cache possède uniquement les tables `search_cache`, `content_cache` et `schema_migrations`. Les
+Le cache possède uniquement les tables `search_cache`, `content_cache`, `cache_usage` et `schema_migrations`. Les
 contenus conservent URL, type, Markdown nettoyé, sections, statut HTTP, date, ETag, Last-Modified et
 hash. Une entrée expirée reste disponible pendant la rétention stale : si le fournisseur échoue, elle
 produit `STALE_FALLBACK` et `STALE_CACHE_USED`. Sans cache, les outils continuent avec `DISABLED`.

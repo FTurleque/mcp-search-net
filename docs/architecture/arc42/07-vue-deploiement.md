@@ -1,6 +1,6 @@
 # Section 7 — Vue de déploiement
 
-> arc42 · mcp-search-net v1.1.0 · 2026-08-08
+> arc42 · mcp-search-net 1.1.6 · 2026-12-25
 
 ---
 
@@ -10,127 +10,111 @@
 | ----------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | **Développement local** | Source + `npm run dev` + Docker Compose hybrid      | Mode overlay `compose.hybrid.yaml`, SearXNG sur `127.0.0.1:8888`, relais Crawl4AI sur `127.0.0.1:11235` |
 | **Conteneurisé Docker** | `docker compose --profile stdio run mcp-search-net` | Réseau `backend` interne, réseau `egress` pour le Web                                                   |
-| **Windows portable**    | ZIP `mcp-search-net-1.1.0-windows-x64.zip`          | Node.js 24.18.0 embarqué, installateur Inno Setup                                                       |
+| **Windows portable**    | ZIP `mcp-search-net-1.1.6-windows-x64.zip`          | Node.js 24.18.0 embarqué, installateur Inno Setup                                                       |
 | **CI GitHub Actions**   | Ubuntu + Node 24 + Docker                           | Jobs : Node.js validation, Docker integration, Windows packaging                                        |
 
 ---
 
 ## 7.2 Diagramme de déploiement — Mode développement hybride
 
+Type : C4 déploiement. Portée : poste de développement, `compose.yaml` et `compose.hybrid.yaml`.
+
 ```mermaid
-flowchart TB
-    subgraph host["«node»\nPoste développeur (Windows / Linux / macOS)"]
-        subgraph ide["IDE (IntelliJ IDEA)"]
-            copilot["GitHub Copilot\n«Software System»"]
-        end
+C4Deployment
+    title Mode développement hybride
 
-        subgraph nodeproc["«node»\nProcessus Node.js 24"]
-            mcp["mcp-search-net v1.1.0\n(npm run dev / node build/bootstrap/main.js)"]
-        end
+    Deployment_Node(host, "Poste développeur", "Windows, Linux ou macOS") {
+        Deployment_Node(client, "Client MCP", "IDE ou CLI") {
+            Container(llm, "Agent LLM", "Copilot, Claude Code, Codex", "Lance le serveur")
+        }
+        Deployment_Node(node, "Processus Node.js", "Node.js 24") {
+            Container(mcp, "Serveur MCP", "TypeScript", "npm run dev ou build/bootstrap/main.js")
+        }
+        Deployment_Node(data, "Dossier .data", "fichiers") {
+            ContainerDb(cache, "cache.sqlite", "SQLite", "Cache Web")
+            ContainerDb(catalog, "catalog.db", "SQLite FTS5", "Catalogue")
+            ContainerDb(history, "history.sqlite", "SQLite", "Journal opt-in")
+        }
+        Deployment_Node(docker, "Docker Desktop", "Compose") {
+            Container(searxng, "SearXNG", "backend et egress", "Publié sur 127.0.0.1:8888")
+            Container(relay, "crawl4ai-loopback", "backend et egress", "Relais TCP publié sur 127.0.0.1:11235")
+            Container(crawl4ai, "Crawl4AI", "backend seul", "Rendu de secours")
+        }
+    }
 
-        subgraph files["«node»\nSystème de fichiers"]
-            configYaml["config/application.yml\n«file»"]
-            officialSrc["config/official-sources.yml\n«file»"]
-            dotenv[".env (secrets locaux)\n«file»"]
-            cacheDb[("cache.sqlite\n«database»\nCache Web V1")]
-            catalogDb[("catalog.db\n«database»\nCatalogue V2")]
-        end
-
-        subgraph docker["«node»\nDocker Desktop"]
-            subgraph backendNet["Réseau backend (interne)"]
-                searxng["SearXNG\n«Container»\nport interne 8080"]
-                crawl4ai["Crawl4AI\n«Container»\nport interne 11235"]
-                relay["crawl4ai-loopback\n«Container»\nNode.js TCP relay"]
-            end
-        end
-    end
-
-    internet["🌐 Internet\n«node externe»"]
-
-    copilot -- "MCP STDIO\nstdin/stdout" --> mcp
-    mcp -- "lit" --> configYaml
-    mcp -- "lit" --> officialSrc
-    mcp -- "lit" --> dotenv
-    mcp -- "lit/écrit" --> cacheDb
-    mcp -- "lit/écrit" --> catalogDb
-    mcp -- "HTTP 127.0.0.1:8888" --> searxng
-    mcp -- "HTTP 127.0.0.1:11235" --> relay
-    relay -- "TCP backend" --> crawl4ai
-    searxng -- "HTTPS" --> internet
-    mcp -- "HTTPS" --> internet
+    Rel(llm, mcp, "Appelle", "MCP STDIO")
+    Rel(mcp, cache, "Lit et écrit")
+    Rel(mcp, catalog, "Lit")
+    Rel(mcp, history, "Lit et écrit si activé")
+    Rel(mcp, searxng, "Cherche", "HTTP")
+    Rel(mcp, relay, "Fait rendre", "HTTP")
+    Rel(relay, crawl4ai, "Relaie", "TCP")
 ```
 
 ---
 
 ## 7.3 Diagramme de déploiement — Mode Docker conteneurisé
 
+Type : C4 déploiement. Portée : `compose.yaml`, profil `stdio`.
+
 ```mermaid
-flowchart TB
-    subgraph host["«node»\nHôte Docker"]
-        subgraph docker["Docker Compose — mcp-search-net"]
-            subgraph backend["Réseau backend (internal: true)"]
-                mcpC["mcp-search-net\n«Container»\nNode.js 24 · user:node\nread_only · cap_drop:ALL\nprofile: stdio"]
-                searxngC["SearXNG\n«Container»\nuser:977:977\nread_only · cap_drop:ALL"]
-                crawl4aiC["Crawl4AI\n«Container»\nuser:appuser\ncap_drop:ALL"]
-            end
-            subgraph egress["Réseau egress (accès Internet)"]
-                mcpC2["mcp-search-net\n(membre egress)"]
-                searxngC2["SearXNG\n(membre egress)"]
-            end
-            subgraph volumes["Volumes nommés"]
-                cacheVol[("mcp-cache\n«volume»\n.data/")]
-                searxngVol[("searxng-cache\n«volume»")]
-                crawl4aiVol[("crawl4ai-data\n«volume»")]
-            end
-        end
-    end
+C4Deployment
+    title Mode Docker conteneurisé
 
-    internet["🌐 Internet"]
+    Deployment_Node(docker, "Hôte Docker", "Compose") {
+        Deployment_Node(both, "Réseaux backend et egress", "backend est interne") {
+            Container(mcp, "Serveur MCP", "Node.js 24, user node, lecture seule", "Profil stdio")
+            Container(searxng, "SearXNG", "user 977, lecture seule", "Méta-recherche")
+        }
+        Deployment_Node(backend, "Réseau backend seul", "sans accès Internet") {
+            Container(crawl4ai, "Crawl4AI", "user appuser", "Rendu de secours")
+        }
+        Deployment_Node(volumes, "Volumes nommés", "Docker") {
+            ContainerDb(mcpCache, "mcp-cache", "volume", "Bases SQLite")
+            ContainerDb(searxngCache, "searxng-cache", "volume", "Cache SearXNG")
+            ContainerDb(crawlData, "crawl4ai-data", "volume", "Données Crawl4AI")
+        }
+    }
+    System_Ext(web, "Web public", "Pages et moteurs")
 
-    mcpC -- "HTTP /search\nréseau backend" --> searxngC
-    mcpC -- "HTTP raw://\nréseau backend" --> crawl4aiC
-    mcpC -- "lit/écrit" --> cacheVol
-    searxngC -- "écrit" --> searxngVol
-    crawl4aiC -- "écrit" --> crawl4aiVol
-    mcpC2 -- "HTTPS" --> internet
-    searxngC2 -- "HTTPS" --> internet
+    Rel(mcp, searxng, "Cherche", "HTTP")
+    Rel(mcp, crawl4ai, "Fait rendre", "HTTP, raw://")
+    Rel(mcp, mcpCache, "Lit et écrit")
+    Rel(searxng, searxngCache, "Écrit")
+    Rel(crawl4ai, crawlData, "Écrit")
+    Rel(mcp, web, "Télécharge", "HTTP(S)")
+    Rel(searxng, web, "Interroge", "HTTPS")
 ```
 
 ---
 
 ## 7.4 Diagramme de déploiement — Distribution Windows portable
 
+Type : C4 déploiement. Portée : `packaging/windows` et `.github/workflows/release-windows.yml`.
+
 ```mermaid
-flowchart TB
-    subgraph zip["ZIP mcp-search-net-1.1.0-windows-x64"]
-        subgraph runtime["runtime/node-v24.18.0-win-x64/"]
-            nodeExe["node.exe\n«file»\nSHA-256 vérifié + signature OpenJS"]
-        end
-        subgraph app["app/"]
-            buildJs["build/bootstrap/main.js\n«file»"]
-            configDir["config/\n«directory»"]
-            docker["docker/compose.yaml\n«file»"]
-        end
-        license["LICENSE\n«file»"]
-    end
+C4Deployment
+    title Distribution Windows
 
-    subgraph installer["Installateur Inno Setup 6.7.1"]
-        setup["setup.exe\n«file»"]
-    end
+    Deployment_Node(pc, "Poste utilisateur", "Windows x64") {
+        Container(setup, "Installateur", "Inno Setup 6.7.3", "Extrait l'application et enregistre les clients MCP")
+        Deployment_Node(install, "Dossier d'installation", "fichiers") {
+            Container(node, "Runtime Node.js", "24.18.0", "SHA-256 et signature vérifiés")
+            Container(app, "Serveur MCP", "build/bootstrap/main.js", "Lancé par le client MCP")
+        }
+        Deployment_Node(data, "Données locales", "SQLite") {
+            ContainerDb(cache, "cache.sqlite", "SQLite", "Cache Web")
+            ContainerDb(catalog, "catalog.db", "SQLite FTS5", "Catalogue")
+        }
+    }
 
-    subgraph user["Poste utilisateur Windows"]
-        inno["Inno Setup\nExtraction + enregistrement MCP client"]
-        mcpJson["mcp-client-integrations.json\n«file» (managed / preexisting)"]
-        cacheLocal[("cache.sqlite\n«database»")]
-        catalogLocal[("catalog.db\n«database»")]
-    end
-
-    setup -- "extrait" --> zip
-    inno -- "modifie (managed)" --> mcpJson
-    nodeExe -- "exécute" --> buildJs
-    buildJs -- "lit/écrit" --> cacheLocal
-    buildJs -- "lit/écrit" --> catalogLocal
+    Rel(setup, app, "Installe")
+    Rel(node, app, "Exécute")
+    Rel(app, cache, "Lit et écrit")
+    Rel(app, catalog, "Lit")
 ```
+
+L'archive portable `mcp-search-net-1.1.6-windows-x64.zip` contient le même runtime, `app/`, la configuration et la licence.
 
 ---
 
@@ -148,11 +132,11 @@ flowchart TB
 
 ## 7.6 Sécurité du déploiement
 
-| Mesure                      | Détail                                                                                         |
-| --------------------------- | ---------------------------------------------------------------------------------------------- |
-| Images figées par digest    | `searxng@sha256:d0f6ccf9…` / `crawl4ai@sha256:385042cb…` / `node@sha256:6f7b03f7…`             |
-| Moindre privilège           | `user: node` / `user: 977:977` / `user: appuser` ; `cap_drop: ALL` ; `no-new-privileges: true` |
-| Filesystem en lecture seule | `read_only: true` sur `mcp-search-net` et `searxng` ; tmpfs dédié                              |
-| Crawl4AI sans egress        | Confiné au réseau `backend` ; accès Internet uniquement via relais minimal (mode hybride)      |
-| Runtime Node.js signé       | SHA-256 officiel + signature OpenJS vérifiés avant activation (installateur Windows)           |
-| Label OCI propriétaire      | `LicenseRef-mcp-search-net-Proprietary` + `LICENSE` embarqué dans l'image                      |
+| Mesure                      | Détail                                                                                                                                         |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Images figées par digest    | `searxng@sha256:d0f6ccf9…` / `crawl4ai@sha256:385042cb…` / `node@sha256:6f7b03f7…`                                                             |
+| Moindre privilège           | `user: node` / `user: 977:977` / `user: appuser` ; `cap_drop: ALL` ; `no-new-privileges: true`                                                 |
+| Filesystem en lecture seule | `read_only: true` sur `mcp-search-net` et `searxng` ; tmpfs dédié                                                                              |
+| Crawl4AI sans egress        | Confiné au réseau `backend` ; en mode hybride, le relais `crawl4ai-loopback`, membre de `backend` et `egress`, publie son port sur `127.0.0.1` |
+| Runtime Node.js signé       | SHA-256 officiel + signature OpenJS vérifiés avant activation (installateur Windows)                                                           |
+| Label OCI propriétaire      | `LicenseRef-mcp-search-net-Proprietary` + `LICENSE` embarqué dans l'image                                                                      |

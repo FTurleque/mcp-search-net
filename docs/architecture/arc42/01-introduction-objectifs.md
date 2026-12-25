@@ -1,20 +1,21 @@
 # Section 1 — Introduction et objectifs
 
-> arc42 · mcp-search-net v1.1.0 · 2026-08-08
+> arc42 · mcp-search-net 1.1.6 · 2026-12-25
 
 ---
 
 ## 1.1 Résumé du système
 
-`mcp-search-net` est un **serveur MCP local, en lecture seule**, conçu pour être lancé comme processus enfant par un assistant de codage IA (GitHub Copilot dans IntelliJ IDEA, Claude Code, Codex Desktop, Copilot CLI). Il expose cinq outils MCP via le protocole JSON-RPC sur `stdin`/`stdout` (transport STDIO) :
+`mcp-search-net` est un **serveur MCP local sans opération destructive**, conçu pour être lancé comme processus enfant par un assistant de codage IA (GitHub Copilot dans IntelliJ IDEA, Claude Code, Codex Desktop, Copilot CLI). Il expose six outils MCP, dont un opt-in, via le protocole JSON-RPC sur `stdin`/`stdout` (transport STDIO) :
 
-| Outil              | Périmètre                                      | Source                     |
-| ------------------ | ---------------------------------------------- | -------------------------- |
-| `search_web`       | Découvre des URLs sur le Web public            | SearXNG (local)            |
-| `fetch_url`        | Extrait le contenu Markdown d'une URL publique | Crawl4AI + passerelle HTTP |
-| `search_docs`      | Recherche dans le catalogue documentaire local | SQLite FTS5/BM25           |
-| `list_docs`        | Parcourt les métadonnées du catalogue          | SQLite                     |
-| `read_doc_section` | Lit une section documentaire par identifiant   | SQLite                     |
+| Outil                 | Périmètre                                                                                   | Source                     |
+| --------------------- | ------------------------------------------------------------------------------------------- | -------------------------- |
+| `search_web`          | Découvre des URLs sur le Web public                                                         | SearXNG (local)            |
+| `fetch_url`           | Extrait le contenu Markdown d'une URL publique                                              | Crawl4AI + passerelle HTTP |
+| `search_docs`         | Recherche dans le catalogue documentaire local                                              | SQLite FTS5/BM25           |
+| `list_docs`           | Parcourt les métadonnées du catalogue                                                       | SQLite                     |
+| `read_doc_section`    | Lit une section documentaire par identifiant                                                | SQLite                     |
+| `list_search_history` | Lit le journal local des recherches ; enregistré seulement si `history.exposeTool` est vrai | SQLite                     |
 
 Le serveur n'embarque **aucun LLM** et ne requiert **aucune API commerciale**. Tout le traitement est local, déterministe et reproductible.
 
@@ -47,10 +48,10 @@ Le serveur n'embarque **aucun LLM** et ne requiert **aucune API commerciale**. T
 
 Les scénarios détaillés sont dans [`10-exigences-qualite.md`](10-exigences-qualite.md).
 
-| Priorité | Attribut           | Seuil / Énoncé                                                                                                                            |
-| -------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 1        | **Sécurité**       | Aucune URL menant à un réseau privé ne franchit la passerelle HTTP ; vérification après chaque redirection                                |
-| 2        | **Fiabilité**      | En cas d'indisponibilité de SearXNG, la réponse stale est retournée si disponible ; sans cache, l'erreur est mappée sur un code stable    |
-| 3        | **Maintenabilité** | Les couches `domain` et `application` ont zéro dépendance vers `infrastructure` ou le SDK MCP ; vérifié par grep CI                       |
-| 4        | **Performance**    | p95 FTS5/BM25 ≤ 150 ms à 10 000 sections (mesuré à 17,3 ms, benchmark V2.13)                                                              |
-| 5        | **Portabilité**    | Le serveur s'installe depuis les sources (Node.js + npm) ou via un ZIP Windows embarquant Node.js, sans modificaton d'un registry système |
+| Priorité | Attribut           | Seuil / Énoncé                                                                                                                                                       |
+| -------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1        | **Sécurité**       | Aucune URL menant à un réseau privé ne franchit la passerelle HTTP ; vérification après chaque redirection                                                           |
+| 2        | **Fiabilité**      | En cas d'indisponibilité de SearXNG, la réponse stale est retournée si disponible ; sans cache, l'erreur est mappée sur un code stable                               |
+| 3        | **Maintenabilité** | Les couches `domain` et `application` ont zéro dépendance vers `infrastructure` ou le SDK MCP ; vérifié par `tests/architecture/hexagonal-import-boundaries.test.ts` |
+| 4        | **Performance**    | p95 FTS5/BM25 ≤ 150 ms à 10 000 sections (mesuré à 17,3 ms, benchmark V2.13)                                                                                         |
+| 5        | **Portabilité**    | Le serveur s'installe depuis les sources (Node.js + npm) ou via un ZIP Windows embarquant Node.js, sans modification du registre système                             |

@@ -1,6 +1,6 @@
 # Section 6 — Vue d'exécution (dynamique)
 
-> arc42 · mcp-search-net v1.1.0 · 2026-08-08
+> arc42 · mcp-search-net 1.1.6 · 2026-12-25
 
 Les noms d'acteurs sont strictement cohérents avec ceux de la [section 5](05-vue-blocs.md).
 
@@ -13,10 +13,11 @@ sequenceDiagram
     autonumber
     participant LLM as Agent LLM
     participant Pres as Présentation MCP
-    participant UC as SearchWeb
+    participant UC as TrackedSearchWeb
     participant Cache as SqliteCacheRepository
     participant Prov as SearxngSearchProvider
     participant SearXNG as SearXNG (Docker)
+    participant Hist as SqliteSearchHistoryRepository
 
     LLM->>Pres: MCP tools/call search_web {query, maxResults, …}
     Pres->>Pres: Validation Zod entrée
@@ -32,6 +33,10 @@ sequenceDiagram
     UC->>UC: rankAndDeduplicate() + applySourcePolicy()
     UC->>UC: truncate snippets
     UC->>Cache: setSearch(key, value, ttlMs)
+    opt history.enabled
+        UC->>Hist: record(requête, paramètres, statut)
+        Note over UC,Hist: Une panne du journal ne change pas la réponse
+    end
     UC-->>Pres: ToolExecution{status, data, cacheStatus=MISS}
     Pres->>Pres: Validation Zod sortie
     Pres->>Pres: formatSearchText()
@@ -50,32 +55,32 @@ sequenceDiagram
     participant UC as FetchUrl
     participant Sec as PublicUrlSecurityPolicy
     participant Cache as SqliteCacheRepository
-    participant GW as SecureHttpGateway
-    participant San as PreparedHtmlSanitizer
     participant C4 as Crawl4aiContentFetcher
+    participant GW as SecureHttpGateway
+    participant Html as extractHtmlDocument
     participant Crawl4AI as Crawl4AI (Docker)
 
     LLM->>Pres: MCP tools/call fetch_url {url, maxCharacters, …}
     Pres->>Pres: Validation Zod entrée
     Pres->>UC: execute(request, {requestId})
     UC->>Sec: assertAllowed(url)
-    Sec->>Sec: Validation protocole/port
-    Sec->>Sec: DNS lookup → vérification adresse publique
-    Sec-->>UC: ApprovedUrl {hostname, addresses}
-    UC->>Cache: getContent(url)
+    Sec->>Sec: Protocole, port, DNS, adresses publiques
+    Sec-->>UC: URL approuvée
+    UC->>Cache: getContent(key, allowStale=true)
     Cache-->>UC: undefined (MISS)
-    UC->>GW: fetch(approvedUrl)
-    GW->>GW: robots.txt check
-    GW->>GW: Download (≤10 Mo, ≤20 s)
-    GW-->>UC: RawContent {html, etag, …}
-    UC->>San: neutralize(html)
-    San-->>UC: SafeHtml (attributs actifs supprimés)
-    UC->>C4: extract(safeHtml via raw://)
-    C4->>Crawl4AI: POST /crawl {raw://document}
-    Crawl4AI-->>C4: Markdown extrait
-    C4-->>UC: ContentResult
-    UC->>UC: selectSections() + limitCharacters()
-    UC->>Cache: setContent(url, content, ttlMs)
+    UC->>C4: fetch(url, budgets, validateurs de cache)
+    C4->>GW: download(url, en-têtes conditionnels)
+    GW->>GW: robots.txt, connexion épinglée, validation de chaque redirection
+    GW-->>C4: DownloadedResource
+    C4->>Html: extraction et neutralisation
+    Html-->>C4: Markdown et HTML neutralisé
+    opt renderMode auto et Markdown statique inutilisable
+        C4->>Crawl4AI: POST /crawl {raw://document neutralisé}
+        Crawl4AI-->>C4: Markdown rendu
+    end
+    C4-->>UC: FetchedContent
+    UC->>Cache: setContent(key, content, ttl)
+    UC->>UC: Sélection des sections et budget de caractères
     UC-->>Pres: ToolExecution{status, data, cacheStatus=MISS}
     Pres-->>LLM: MCP structuredContent + text fallback
 ```
@@ -89,7 +94,7 @@ sequenceDiagram
     autonumber
     participant LLM as Agent LLM
     participant Pres as Présentation MCP
-    participant UC as SearchCatalogDocuments
+    participant UC as TrackedSearchCatalogDocuments
     participant Repo as SqliteCatalogRepository
     participant FTS as SQLite FTS5 (catalog.db)
 
@@ -183,13 +188,15 @@ sequenceDiagram
     Cfg-->>Main: LoadedConfiguration
     Main->>Cnt: createContainer(loaded)
     Cnt->>Cnt: SqliteCacheRepository.open()
-    Cnt->>Cnt: SqliteCatalogRepository.open() + migrations C001-C009
+    Cnt->>Cnt: assertDistinctDatabasePaths()
+    Cnt->>Cnt: SqliteSearchHistoryRepository.open() si history.enabled
+    Cnt->>Cnt: SqliteCatalogRepository.open() + migrations C001-C014
     Cnt->>Cnt: integrity_check + foreign_key_check + invariants current/FTS
     alt catalogue incohérent
         Cnt-->>Main: ConfigurationError (fail-closed)
     end
     Cnt->>Cnt: createMcpServer() : web tools + catalog tools + resources
-    Cnt-->>Main: {cache, catalog, logger, mcpServer}
+    Cnt-->>Main: {cache, catalog, history, logger, mcpServer}
     Main->>Main: register SIGINT / SIGTERM / uncaughtException
     Main->>Srv: connectStdio() → StdioServerTransport
     Main->>Main: logger.record server_started

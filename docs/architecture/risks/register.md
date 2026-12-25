@@ -1,6 +1,6 @@
 # Registre de risques
 
-> mcp-search-net v1.1.0 · 2026-08-10
+> mcp-search-net 1.1.6 · 2026-12-25
 
 Ce registre développe les risques résumés dans la [section 11](../arc42/11-risques-dette.md).
 
@@ -30,7 +30,7 @@ Ce registre développe les risques résumés dans la [section 11](../arc42/11-ri
 - **Impact** : Moyen (le serveur reste fonctionnel ; les réponses sont simplement moins pertinentes)
 - **Exposition** : Haute
 - **Description** : Le moteur FTS5/BM25 ne trouve aucun résultat sur les requêtes formulées différemment des termes exacts du document. Constaté sur un corpus synthétique ; la situation réelle peut varier.
-- **Mitigation actuelle** : ADR-018 autorise un prototype d'embeddings locaux ; baseline FTS5 documentée.
+- **Mitigation actuelle** : BE-0018 autorise un prototype d'embeddings locaux ; baseline FTS5 documentée.
 - **Mitigation complémentaire** : Démarrer le prototype vectoriel ; mesurer sur corpus de documentation réelle.
 - **Propriétaire** : Auteur
 - **Date de révision** : À définir (démarrage prototype)

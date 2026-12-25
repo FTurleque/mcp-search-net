@@ -1,6 +1,6 @@
 # Section 12 — Glossaire
 
-> arc42 · mcp-search-net v1.1.0 · 2026-08-08
+> arc42 · mcp-search-net 1.1.6 · 2026-12-25
 
 ---
 
