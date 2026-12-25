@@ -25,6 +25,7 @@
     "check:audit-invariants": "node scripts/check-audit-invariants.mjs",
     "check:audit-release-boundary": "node scripts/check-audit-release-boundary.mjs",
     "check:iana-ipv6": "node scripts/check-iana-ipv6-global-unicast.mjs --offline",
+    "check:adr": "archgate check",
     "docs:check": "node scripts/check-docs.mjs && node scripts/check-current-state-durability.mjs",
     "build": "npm run clean && tsc -p tsconfig.build.json",
     "dev": "tsx src/bootstrap/main.ts",
