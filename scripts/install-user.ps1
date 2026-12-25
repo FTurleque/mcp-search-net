@@ -381,7 +381,7 @@ try {
 
     $Launcher = Join-Path $InstallRoot 'bin\mcp-search-net.cmd'
     Write-Host "Installation terminee. Lanceur MCP : $Launcher"
-    Write-Host "Exemple Copilot : $(Join-Path $InstallRoot 'mcp.json.example')"
+    Write-Host "Exemple MCP : $(Join-Path $InstallRoot 'mcp.json.example')"
 
     if ($RunAfterInstall) {
         Write-Host 'Demarrage du serveur MCP STDIO (arreter avec Ctrl+C)...'

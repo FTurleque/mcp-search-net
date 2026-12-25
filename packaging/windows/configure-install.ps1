@@ -482,15 +482,13 @@ function Get-ManagedRecordFingerprint([object] $Record) {
 #
 # Installs a short "use mcp-search-net automatically" policy into each supported agent's
 # GLOBAL, per-user instruction file (Claude Code's ~/.claude/CLAUDE.md, Codex's
-# $CODEX_HOME/AGENTS.md, Copilot CLI's $COPILOT_HOME/copilot-instructions.md, Copilot
-# JetBrains' global-copilot-instructions.md). This is deliberately separate from MCP
-# registration above: MCP registration wires up the tool; the policy tells the agent to
+# $CODEX_HOME/AGENTS.md). This is deliberately separate from MCP registration above: MCP registration wires up the tool; the policy tells the agent to
 # actually reach for it without the user typing "use mcp-search-net" every time.
 #
 # INVARIANT: mcp-search-net global policy is USER-SCOPED ONLY. These paths are resolved
-# exclusively from USERPROFILE / LOCALAPPDATA / CODEX_HOME / COPILOT_HOME and never from
+# exclusively from USERPROFILE / CODEX_HOME and never from
 # the current working directory, a repository root, or any path under a project the user
-# has open. A future change must not redirect any of the four resolvers below toward a
+# has open. A future change must not redirect any of the resolvers below toward a
 # path relative to an application repository -- tests/security/global-agent-policy.test.ts
 # asserts this and must fail if it is ever violated.
 $GlobalPolicyBeginMark = '<!-- BEGIN MCP-SEARCH-NET GLOBAL POLICY -->'
@@ -505,16 +503,6 @@ function Resolve-CodexGlobalInstructionsPath {
     $codexHome = [string]$env:CODEX_HOME
     if ([string]::IsNullOrWhiteSpace($codexHome)) { $codexHome = Join-Path $env:USERPROFILE '.codex' }
     return Join-Path $codexHome 'AGENTS.md'
-}
-
-function Resolve-CopilotCliGlobalInstructionsPath {
-    $copilotHome = [string]$env:COPILOT_HOME
-    if ([string]::IsNullOrWhiteSpace($copilotHome)) { $copilotHome = Join-Path $env:USERPROFILE '.copilot' }
-    return Join-Path $copilotHome 'copilot-instructions.md'
-}
-
-function Resolve-CopilotJetBrainsGlobalInstructionsPath {
-    return Join-Path $env:LOCALAPPDATA 'github-copilot\intellij\global-copilot-instructions.md'
 }
 
 function Get-GlobalPolicyBlock {
@@ -769,23 +757,15 @@ function Invoke-ExternalProcess {
     param(
         [string] $Exe,
         [string[]] $ExeArgs = @(),
-        [int] $Sec = 15,
-        [switch] $ViaPs5
+        [int] $Sec = 15
     )
 
-    $ps5 = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $realExe = if ($ViaPs5) { $ps5 } else { $Exe }
-    $realArgs = if ($ViaPs5) {
-        @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $Exe) + $ExeArgs
-    }
-    else { $ExeArgs }
-
-    $argStr = ($realArgs | ForEach-Object {
+    $argStr = ($ExeArgs | ForEach-Object {
         if ($_ -match '[ "]') { '"' + $_.Replace('"', '\"') + '"' } else { $_ }
     }) -join ' '
 
     $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = $realExe
+    $psi.FileName = $Exe
     $psi.Arguments = $argStr
     $psi.UseShellExecute = $false
     $psi.RedirectStandardOutput = $true
@@ -892,12 +872,6 @@ function Resolve-ClaudeExe {
             Sort-Object LastWriteTime -Descending | Select-Object -First 1
         if ($embedded) { return $embedded.FullName }
     }
-    return $null
-}
-
-function Resolve-CopilotExe {
-    $cmd = Get-Command copilot -ErrorAction SilentlyContinue
-    if ($cmd -and $cmd.CommandType -in @('Application', 'ExternalScript')) { return $cmd.Source }
     return $null
 }
 
@@ -1045,38 +1019,37 @@ function Remove-JsonMcpClient {
     throw "MCP_CONFIG_CONCURRENT_MODIFICATION_RETRY_EXHAUSTED:$resolvedPath"
 }
 
-function Remove-LegacyJetBrainsEntryIfOwned {
-    param([Parameter(Mandatory)] [string] $ConfigPath)
-    for ($attempt = 1; $attempt -le $ClientConfigMaxRetries; $attempt++) {
-        $snapshot = Get-FileSnapshot $ConfigPath
-        if (-not $snapshot.Exists) { return }
-        $jbData = ConvertFrom-JsonSnapshot -Snapshot $snapshot -Path $ConfigPath
-        if (-not ((Get-PropertyExists $jbData 'mcpServers') -and (Get-PropertyExists $jbData.mcpServers 'mcp-search-net'))) { return }
-        $legacyEntry = $jbData.mcpServers.'mcp-search-net'
-        $legacyOwned = $false
-        if ((Get-PropertyExists $legacyEntry 'env') -and
-            (Get-PropertyExists $legacyEntry.env 'MCP_SEARCH_HOME') -and
-            $legacyEntry.env.MCP_SEARCH_HOME -eq $InstallRoot) { $legacyOwned = $true }
-        if ((Get-PropertyExists $legacyEntry 'args') -and (($legacyEntry.args -join ' ') -like "*$BinLauncher*")) { $legacyOwned = $true }
-        if (-not $legacyOwned) {
-            Write-Host '  Copilot JetBrains : ancienne entrée mcpServers non gérée — préservée.' -ForegroundColor Cyan
-            return
-        }
-        $jbData.mcpServers.PSObject.Properties.Remove('mcp-search-net')
-        if (-not [bool]($jbData.mcpServers.PSObject.Properties | Select-Object -First 1)) {
-            $jbData.PSObject.Properties.Remove('mcpServers')
-        }
-        Backup-ConfigFile $ConfigPath | Out-Null
+# Clients that mcp-search-net does not configure. Installations made by earlier releases can still
+# hold a managed MCP entry and a managed policy block for them: every configure run and every
+# uninstall withdraws those, and only those. Entries the user owns or has modified are preserved.
+$RetiredClients = [ordered]@{
+    'copilot-jetbrains' = @{
+        Label = 'Copilot JetBrains'
+        ConfigPath = Join-Path $env:LOCALAPPDATA 'github-copilot\intellij\mcp.json'
+    }
+    'copilot-cli' = @{
+        Label = 'Copilot CLI'
+        ConfigPath = Join-Path $env:USERPROFILE '.copilot\mcp-config.json'
+    }
+}
+
+function Remove-RetiredClientIntegrations {
+    param([Parameter(Mandatory)] [hashtable] $IntegrationTable)
+    foreach ($clientKey in $RetiredClients.Keys) {
+        $retired = $RetiredClients[$clientKey]
         try {
-            Write-JsonFile -Path $ConfigPath -Data $jbData -ExpectedSnapshot $snapshot
-            return
+            if ($IntegrationTable.ContainsKey("${clientKey}:mcp-search-net")) {
+                Remove-JsonMcpClient -IntegrationTable $IntegrationTable -ClientKey $clientKey -ConfigPath $retired.ConfigPath
+            }
+            Remove-ManagedGlobalPolicy -IntegrationTable $IntegrationTable -Key "${clientKey}:global-policy" -ClientLabel $retired.Label
         }
         catch {
-            if ($_.Exception.Message -like 'MCP_CONFIG_CONCURRENT_MODIFICATION:*' -and $attempt -lt $ClientConfigMaxRetries) { continue }
-            throw
+            # An unreadable third-party file must not block an upgrade: the ownership record is
+            # kept, so the next run retries. Uninstall has no next run and reports the failure.
+            if ($Uninstall) { Record-MaterialFailure "$($retired.Label) uninstall" $_.Exception.Message }
+            else { Write-Host "  $($retired.Label) : nettoyage reporté — $($_.Exception.Message)" -ForegroundColor Yellow }
         }
     }
-    throw "MCP_CONFIG_CONCURRENT_MODIFICATION_RETRY_EXHAUSTED:$ConfigPath"
 }
 
 if (-not $Uninstall -and -not (Test-Path -LiteralPath $EnvFile -PathType Leaf)) {
@@ -1094,15 +1067,13 @@ if (-not $Uninstall -and -not (Test-Path -LiteralPath $EnvFile -PathType Leaf)) 
 
 if ($SmokeMode) { exit 0 }
 
-$AllClients = @('docker', 'copilot-jetbrains', 'copilot-cli', 'claude-desktop', 'claude-code', 'codex')
+$AllClients = @('docker', 'claude-desktop', 'claude-code', 'codex')
 if ($FromInstaller) {
     $clientList = if ($Clients) { @($Clients -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) } else { @() }
 }
 else { $clientList = $AllClients }
 
 $DoDocker = -not $Uninstall -and ($clientList -contains 'docker')
-$DoCopilotJB = $clientList -contains 'copilot-jetbrains'
-$DoCopilotCli = $clientList -contains 'copilot-cli'
 $DoClaudeDesktop = $clientList -contains 'claude-desktop'
 $DoClaudeCode = $clientList -contains 'claude-code'
 $DoCodex = $clientList -contains 'codex'
@@ -1124,11 +1095,10 @@ if (-not $Uninstall) {
     $mcpExample = [ordered]@{
         mcpServers = [ordered]@{
             'mcp-search-net' = [ordered]@{
-                type = 'local'
+                type = 'stdio'
                 command = 'cmd.exe'
                 args = @('/d', '/s', '/c', $BinLauncher)
                 env = (New-ManagedClientEnv)
-                tools = @('*')
             }
         }
     }
@@ -1137,11 +1107,10 @@ if (-not $Uninstall) {
     $containerExample = [ordered]@{
         mcpServers = [ordered]@{
             'mcp-search-net-container' = [ordered]@{
-                type = 'local'
+                type = 'stdio'
                 command = 'cmd.exe'
                 args = @('/d', '/s', '/c', $ContainerLauncher)
                 env = [ordered]@{ MCP_SEARCH_HOME = $InstallRoot }
-                tools = @('*')
             }
         }
     }
@@ -1213,47 +1182,13 @@ if ($Uninstall) {
 
 $integrations = Load-Integrations
 $managedEnv = New-ManagedClientEnv
-$JetBrainsEntry = [PSCustomObject]@{
-    type = 'stdio'
-    command = 'cmd.exe'
-    args = @('/d', '/s', '/c', $BinLauncher)
-    env = $managedEnv
-}
 $DesktopEntry = [PSCustomObject]@{
     command = 'cmd.exe'
     args = @('/d', '/s', '/c', $BinLauncher)
     env = $managedEnv
 }
 
-$CopilotJBDir = Join-Path $env:LOCALAPPDATA 'github-copilot\intellij'
-$CopilotJBConfig = Join-Path $CopilotJBDir 'mcp.json'
-if ($Uninstall) {
-    try { Remove-JsonMcpClient -IntegrationTable $integrations -ClientKey 'copilot-jetbrains' -ConfigPath $CopilotJBConfig }
-    catch { Record-MaterialFailure 'Copilot JetBrains uninstall' $_.Exception.Message }
-}
-elseif ($DoCopilotJB) {
-    try {
-        if (Test-Path -LiteralPath $CopilotJBDir -PathType Container) {
-            Install-JsonMcpClient -IntegrationTable $integrations -ClientKey 'copilot-jetbrains' -ConfigPath $CopilotJBConfig -Entry $JetBrainsEntry -RootKey 'servers'
-            Remove-LegacyJetBrainsEntryIfOwned -ConfigPath $CopilotJBConfig
-        }
-        else { Write-Host 'Copilot JetBrains non détecté — configuration ignorée.' -ForegroundColor Yellow }
-    }
-    catch { Record-MaterialFailure 'Copilot JetBrains configuration' $_.Exception.Message }
-}
-
-$CopilotJBGlobalPolicyKey = 'copilot-jetbrains:global-policy'
-if ($Uninstall) {
-    try { Remove-ManagedGlobalPolicy -IntegrationTable $integrations -Key $CopilotJBGlobalPolicyKey -ClientLabel 'Copilot JetBrains' }
-    catch { Record-MaterialFailure 'Copilot JetBrains global policy uninstall' $_.Exception.Message }
-}
-elseif ($DoCopilotJB) {
-    try {
-        Install-ManagedGlobalPolicy -IntegrationTable $integrations -Key $CopilotJBGlobalPolicyKey `
-            -ConfigPath (Resolve-CopilotJetBrainsGlobalInstructionsPath) -Block (Get-GlobalPolicyBlock) -ClientLabel 'Copilot JetBrains'
-    }
-    catch { Record-MaterialFailure 'Copilot JetBrains global policy' $_.Exception.Message }
-}
+Remove-RetiredClientIntegrations -IntegrationTable $integrations
 
 $ClaudeDesktopConfig = $null
 try { $ClaudeDesktopConfig = Resolve-ClaudeDesktopConfig }
@@ -1378,61 +1313,6 @@ elseif ($DoClaudeCode) {
             -ConfigPath (Resolve-ClaudeGlobalInstructionsPath) -Block (Get-GlobalPolicyBlock) -ClientLabel 'Claude Code'
     }
     catch { Record-MaterialFailure 'Claude Code global policy' $_.Exception.Message }
-}
-
-$CopilotExe = $null
-try { $CopilotExe = Resolve-CopilotExe }
-catch { if ($DoCopilotCli) { Record-MaterialFailure 'Copilot CLI detection' $_.Exception.Message } }
-$CopilotCliConfig = Join-Path $env:USERPROFILE '.copilot\mcp-config.json'
-$CopilotCliKey = 'copilot-cli:mcp-search-net'
-$CopilotCliEntry = [PSCustomObject]@{
-    type = 'stdio'
-    command = 'cmd.exe'
-    args = @('/d', '/s', '/c', $BinLauncher)
-    env = $managedEnv
-    tools = @('*')
-}
-
-if ($Uninstall) {
-    try { Remove-JsonMcpClient -IntegrationTable $integrations -ClientKey 'copilot-cli' -ConfigPath $CopilotCliConfig }
-    catch { Record-MaterialFailure 'Copilot CLI uninstall' $_.Exception.Message }
-}
-elseif ($DoCopilotCli) {
-    try {
-        if ($CopilotExe) {
-            $isPs1 = $CopilotExe.EndsWith('.ps1', [System.StringComparison]::OrdinalIgnoreCase)
-            $alreadyManaged = $integrations.ContainsKey($CopilotCliKey) -and $integrations[$CopilotCliKey].ownership -eq 'managed'
-            $get = Invoke-ExternalProcess $CopilotExe @('mcp', 'get', 'mcp-search-net', '--json') 15 -ViaPs5:$isPs1
-            $listed = Test-NativeServerOutput $get
-            if ($listed -and -not $alreadyManaged) {
-                Set-PreexistingIntegration -Table $integrations -Key $CopilotCliKey -ConfigPath $CopilotCliConfig
-            }
-            else {
-                Install-JsonMcpClient -IntegrationTable $integrations -ClientKey 'copilot-cli' -ConfigPath $CopilotCliConfig -Entry $CopilotCliEntry -RootKey 'mcpServers'
-                if ($integrations.ContainsKey($CopilotCliKey) -and $integrations[$CopilotCliKey].ownership -eq 'managed') {
-                    $verify = Invoke-ExternalProcess $CopilotExe @('mcp', 'get', 'mcp-search-net', '--json') 15 -ViaPs5:$isPs1
-                    if (-not (Test-NativeServerOutput $verify)) {
-                        throw "mcp get ne confirme pas le serveur : $(Get-SafeProcessSummary $verify)"
-                    }
-                }
-            }
-        }
-        else { Write-Host 'Copilot CLI non détecté — configuration ignorée.' -ForegroundColor Yellow }
-    }
-    catch { Record-MaterialFailure 'Copilot CLI configuration' $_.Exception.Message }
-}
-
-$CopilotCliGlobalPolicyKey = 'copilot-cli:global-policy'
-if ($Uninstall) {
-    try { Remove-ManagedGlobalPolicy -IntegrationTable $integrations -Key $CopilotCliGlobalPolicyKey -ClientLabel 'Copilot CLI' }
-    catch { Record-MaterialFailure 'Copilot CLI global policy uninstall' $_.Exception.Message }
-}
-elseif ($DoCopilotCli) {
-    try {
-        Install-ManagedGlobalPolicy -IntegrationTable $integrations -Key $CopilotCliGlobalPolicyKey `
-            -ConfigPath (Resolve-CopilotCliGlobalInstructionsPath) -Block (Get-GlobalPolicyBlock) -ClientLabel 'Copilot CLI'
-    }
-    catch { Record-MaterialFailure 'Copilot CLI global policy' $_.Exception.Message }
 }
 
 $CodexConfigPath = Join-Path $env:USERPROFILE '.codex\config.toml'
@@ -1641,7 +1521,7 @@ if ($Uninstall) {
 else {
     Write-Host ''
     Write-Host "Configuration post-installation terminée : $InstallRoot" -ForegroundColor Green
-    Write-Host "  Exemple MCP Copilot  : $(Join-Path $InstallRoot 'mcp.json.example')"
+    Write-Host "  Exemple MCP          : $(Join-Path $InstallRoot 'mcp.json.example')"
     Write-Host "  Intégrations clients : $IntegrationsFile"
 }
 

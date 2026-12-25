@@ -353,11 +353,11 @@ try {
     $OwnershipRecoveryRoot = Join-Path $TestRoot 'client ownership recovery'
     $OwnershipLocalAppData = Join-Path $TestRoot 'ownership local app data'
     $OwnershipUserProfile = Join-Path $TestRoot 'ownership user profile'
-    $OwnershipJetBrainsDir = Join-Path $OwnershipLocalAppData 'github-copilot\intellij'
-    New-Item -ItemType Directory -Force -Path $OwnershipRecoveryRoot, $OwnershipJetBrainsDir, $OwnershipUserProfile | Out-Null
+    $OwnershipClaudeDir = Join-Path $OwnershipLocalAppData 'Roaming\Claude'
+    New-Item -ItemType Directory -Force -Path $OwnershipRecoveryRoot, (Join-Path $OwnershipClaudeDir 'logs'), $OwnershipUserProfile | Out-Null
     $ownershipFailure = Invoke-ConfigureChild `
         -Root $OwnershipRecoveryRoot `
-        -Clients 'copilot-jetbrains' `
+        -Clients 'claude-desktop' `
         -LocalAppData $OwnershipLocalAppData `
         -UserProfile $OwnershipUserProfile `
         -FailIntegrationsSaveOnAttempt 2
@@ -365,25 +365,25 @@ try {
         throw "Le second commit sidecar fault-injected devait retourner 20, obtenu=$($ownershipFailure.ExitCode)"
     }
     $OwnershipSidecar = Join-Path $OwnershipRecoveryRoot 'mcp-client-integrations.json'
-    $OwnershipClientConfig = Join-Path $OwnershipJetBrainsDir 'mcp.json'
+    $OwnershipClientConfig = Join-Path $OwnershipClaudeDir 'claude_desktop_config.json'
     $prepared = Get-Content -LiteralPath $OwnershipSidecar -Raw | ConvertFrom-Json
-    $preparedRecord = $prepared.'copilot-jetbrains:mcp-search-net'
+    $preparedRecord = $prepared.'claude-desktop:mcp-search-net'
     if ($preparedRecord.ownership -ne 'managed' -or $preparedRecord.state -ne 'prepared') {
         throw 'Le sidecar n a pas conservé le commit prepared après échec du commit applied.'
     }
     $preparedClient = Get-Content -LiteralPath $OwnershipClientConfig -Raw | ConvertFrom-Json
-    if ($null -eq $preparedClient.servers.'mcp-search-net') {
+    if ($null -eq $preparedClient.mcpServers.'mcp-search-net') {
         throw 'La mutation client attendue avant le second commit sidecar est absente.'
     }
 
     $ownershipRecovery = Invoke-ConfigureChild `
         -Root $OwnershipRecoveryRoot `
-        -Clients 'copilot-jetbrains' `
+        -Clients 'claude-desktop' `
         -LocalAppData $OwnershipLocalAppData `
         -UserProfile $OwnershipUserProfile
     if ($ownershipRecovery.ExitCode -ne 0) { throw "Recovery ownership échoué : $($ownershipRecovery.ExitCode)" }
     $applied = Get-Content -LiteralPath $OwnershipSidecar -Raw | ConvertFrom-Json
-    if ($applied.'copilot-jetbrains:mcp-search-net'.state -ne 'applied') {
+    if ($applied.'claude-desktop:mcp-search-net'.state -ne 'applied') {
         throw 'Le retry n a pas finalisé le record prepared en applied.'
     }
 
@@ -394,7 +394,7 @@ try {
         -UserProfile $OwnershipUserProfile
     if ($ownershipUninstall.ExitCode -ne 0) { throw "Uninstall ownership recovery échoué : $($ownershipUninstall.ExitCode)" }
     $afterUninstallClient = Get-Content -LiteralPath $OwnershipClientConfig -Raw | ConvertFrom-Json
-    $remainingManagedServer = $afterUninstallClient.servers.PSObject.Properties | Where-Object { $_.Name -eq 'mcp-search-net' }
+    $remainingManagedServer = $afterUninstallClient.mcpServers.PSObject.Properties | Where-Object { $_.Name -eq 'mcp-search-net' }
     if ($null -ne $remainingManagedServer) {
         throw 'L entrée créée avant la panne sidecar est devenue fantôme après uninstall.'
     }
@@ -403,29 +403,29 @@ try {
     $ConcurrentRoot = Join-Path $TestRoot 'client concurrent write'
     $ConcurrentLocalAppData = Join-Path $TestRoot 'concurrent local app data'
     $ConcurrentUserProfile = Join-Path $TestRoot 'concurrent user profile'
-    $ConcurrentJetBrainsDir = Join-Path $ConcurrentLocalAppData 'github-copilot\intellij'
-    New-Item -ItemType Directory -Force -Path $ConcurrentRoot, $ConcurrentJetBrainsDir, $ConcurrentUserProfile | Out-Null
-    $ConcurrentClientConfig = Join-Path $ConcurrentJetBrainsDir 'mcp.json'
-    '{"servers":{},"foreign":"before"}' | Set-Content -LiteralPath $ConcurrentClientConfig -Encoding UTF8
-    $concurrentReplacement = '{"servers":{},"foreign":"concurrent","foreignObject":{"preserve":true}}'
+    $ConcurrentClaudeDir = Join-Path $ConcurrentLocalAppData 'Roaming\Claude'
+    New-Item -ItemType Directory -Force -Path $ConcurrentRoot, $ConcurrentClaudeDir, $ConcurrentUserProfile | Out-Null
+    $ConcurrentClientConfig = Join-Path $ConcurrentClaudeDir 'claude_desktop_config.json'
+    '{"mcpServers":{},"foreign":"before"}' | Set-Content -LiteralPath $ConcurrentClientConfig -Encoding UTF8
+    $concurrentReplacement = '{"mcpServers":{},"foreign":"concurrent","foreignObject":{"preserve":true}}'
     $concurrentBase64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($concurrentReplacement))
     $concurrentResult = Invoke-ConfigureChild `
         -Root $ConcurrentRoot `
-        -Clients 'copilot-jetbrains' `
+        -Clients 'claude-desktop' `
         -LocalAppData $ConcurrentLocalAppData `
         -UserProfile $ConcurrentUserProfile `
-        -ConcurrentPublishTarget 'mcp.json' `
+        -ConcurrentPublishTarget 'claude_desktop_config.json' `
         -ConcurrentContentBase64 $concurrentBase64
     if ($concurrentResult.ExitCode -ne 0) { throw "Retry concurrent config échoué : $($concurrentResult.ExitCode)" }
     $concurrentFinal = Get-Content -LiteralPath $ConcurrentClientConfig -Raw | ConvertFrom-Json
     if ($concurrentFinal.foreign -ne 'concurrent' -or $concurrentFinal.foreignObject.preserve -ne $true) {
         throw 'Une modification concurrente étrangère a été perdue.'
     }
-    if ($null -eq $concurrentFinal.servers.'mcp-search-net') {
+    if ($null -eq $concurrentFinal.mcpServers.'mcp-search-net') {
         throw 'La configuration gérée n a pas été fusionnée après retry concurrent.'
     }
     $concurrentSidecar = Get-Content -LiteralPath (Join-Path $ConcurrentRoot 'mcp-client-integrations.json') -Raw | ConvertFrom-Json
-    if ($concurrentSidecar.'copilot-jetbrains:mcp-search-net'.state -ne 'applied') {
+    if ($concurrentSidecar.'claude-desktop:mcp-search-net'.state -ne 'applied') {
         throw 'Le commit ownership concurrent n est pas applied.'
     }
 
