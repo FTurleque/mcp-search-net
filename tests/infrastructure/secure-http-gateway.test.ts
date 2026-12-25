@@ -199,6 +199,38 @@ describe('SecureHttpGateway', () => {
     expect(paths).toEqual(['/robots.txt']);
   });
 
+  it('treats a missing robots.txt as an absence of rules', async () => {
+    const paths: string[] = [];
+    const server = await listen((request, response) => {
+      paths.push(request.url ?? '');
+      response.writeHead(request.url === '/robots.txt' ? 404 : 200, {
+        'content-type': 'text/plain',
+      });
+      response.end('content');
+    });
+    const gateway = createGateway(policyFor(server.port), { respectRobotsTxt: true });
+
+    await expect(gateway.download(`${server.url}/page`)).resolves.toMatchObject({ status: 200 });
+    expect(paths).toEqual(['/robots.txt', '/page']);
+  });
+
+  it('never contacts the page when robots.txt cannot be read', async () => {
+    const paths: string[] = [];
+    const server = await listen((request, response) => {
+      paths.push(request.url ?? '');
+      response.writeHead(request.url === '/robots.txt' ? 403 : 200, {
+        'content-type': 'text/plain',
+      });
+      response.end('content');
+    });
+    const gateway = createGateway(policyFor(server.port), { respectRobotsTxt: true });
+
+    await expect(gateway.download(`${server.url}/page`)).rejects.toMatchObject({
+      code: 'HTTP_ERROR',
+    });
+    expect(paths).toEqual(['/robots.txt']);
+  });
+
   it('does not merge rules from an adjacent user-agent group', async () => {
     const paths: string[] = [];
     const robots = [
