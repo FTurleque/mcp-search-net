@@ -267,6 +267,8 @@ classDiagram
 | SearchWeb                | `src/application/use-cases/search-web.ts`                                                                   |
 | FetchUrl                 | `src/application/use-cases/fetch-url.ts`                                                                    |
 | SearchCatalogDocuments   | `src/application/use-cases/search-catalog-documents.ts`                                                     |
+| ListCatalogDocuments     | `src/application/use-cases/list-catalog-documents.ts`                                                       |
+| ReadCatalogSection       | `src/application/use-cases/read-catalog-section.ts`                                                         |
 | SyncCatalogDocuments     | `src/application/use-cases/sync-catalog-documents.ts`                                                       |
 | Ports (interfaces)       | `src/application/ports/*.ts`                                                                                |
 | Domain models            | `src/domain/models/*.ts`, `src/domain/value-objects/*.ts`                                                   |

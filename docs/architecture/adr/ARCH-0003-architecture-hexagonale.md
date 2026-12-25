@@ -69,8 +69,7 @@ Périmètre : `src/`. Hors périmètre : `tests/` et `scripts/`.
 
 ### Écarts constatés
 
-- 2026-12-25 — `list_docs` et `read_doc_section` appellent `CatalogRepository` depuis leur handler, sans cas d'usage (`src/presentation/mcp/catalog-tools-registration.ts`, `listDocs` et `readDocSection`). Suite : décision du mainteneur, par deux cas d'usage ou une exception écrite pour les lectures directes.
-- 2026-12-25 — `CLAUDE.md` et `AGENTS.md` limitent `infrastructure` à `application/ports` ; le code importe aussi des types et fonctions de `application/use-cases` et `application/services`. Suite : aligner la règle ou le code.
+- 2026-12-25 — Les resources MCP lisent `CatalogRepository` depuis leur handler, sans cas d'usage (`src/presentation/mcp/catalog-resources.ts`). Les imports respectent la règle ; la revue garde ce point ouvert. Suite : décision du mainteneur.
 
 ## References
 

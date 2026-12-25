@@ -6,12 +6,12 @@
 
 ## 7.1 Environnements
 
-| Environnement           | Description                                         | Spécificités                                                                                            |
-| ----------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| **Développement local** | Source + `npm run dev` + Docker Compose hybrid      | Mode overlay `compose.hybrid.yaml`, SearXNG sur `127.0.0.1:8888`, relais Crawl4AI sur `127.0.0.1:11235` |
-| **Conteneurisé Docker** | `docker compose --profile stdio run mcp-search-net` | Réseau `backend` interne, réseau `egress` pour le Web                                                   |
-| **Windows portable**    | ZIP `mcp-search-net-1.1.6-windows-x64.zip`          | Node.js 24.18.0 embarqué, installateur Inno Setup                                                       |
-| **CI GitHub Actions**   | Ubuntu + Node 24 + Docker                           | Jobs : Node.js validation, Docker integration, Windows packaging                                        |
+| Environnement           | Description                                         | Spécificités                                                                                                                                  |
+| ----------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Développement local** | Source + `npm run dev` + Docker Compose hybrid      | Mode overlay `compose.hybrid.yaml`, SearXNG sur `127.0.0.1:8888`, relais Crawl4AI sur `127.0.0.1:11235`                                       |
+| **Conteneurisé Docker** | `docker compose --profile stdio run mcp-search-net` | Réseau `backend` interne, réseau `egress` pour le Web                                                                                         |
+| **Windows portable**    | ZIP `mcp-search-net-1.1.6-windows-x64.zip`          | Node.js 24.18.0 embarqué, installateur Inno Setup ([GEN-0022](../adr/GEN-0022-distribuer-sous-windows-par-un-setup-utilisateur-et-un-zip.md)) |
+| **CI GitHub Actions**   | Ubuntu + Node 24 + Docker                           | Jobs : Node.js validation, Docker integration, Windows packaging                                                                              |
 
 ---
 

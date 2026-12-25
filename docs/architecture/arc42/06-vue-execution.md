@@ -95,6 +95,7 @@ sequenceDiagram
     participant LLM as Agent LLM
     participant Pres as Présentation MCP
     participant UC as TrackedSearchCatalogDocuments
+    participant Read as ReadCatalogSection
     participant Repo as SqliteCatalogRepository
     participant FTS as SQLite FTS5 (catalog.db)
 
@@ -111,10 +112,12 @@ sequenceDiagram
     Pres-->>LLM: search_docs response (sectionId dans chaque résultat)
 
     LLM->>Pres: MCP tools/call read_doc_section {sectionId, maxCharacters}
-    Pres->>Repo: getCurrentDocumentSectionById(sectionId)
+    Pres->>Read: execute({sectionId, maxCharacters})
+    Read->>Repo: getCurrentDocumentSectionById(sectionId)
     Repo->>FTS: SELECT … FROM document_sections JOIN documents … WHERE id = ?
-    Repo-->>Pres: CatalogCurrentDocumentSection
-    Pres->>Pres: truncateText(content, maxCharacters)
+    Repo-->>Read: CatalogCurrentDocumentSection
+    Read->>Read: truncateUnicode(content, maxCharacters)
+    Read-->>Pres: ReadCatalogSectionOutput
     Pres-->>LLM: read_doc_section response (content, heading, url, …)
 ```
 

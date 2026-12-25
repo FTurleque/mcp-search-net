@@ -29,19 +29,19 @@ src/bootstrap       Composition des dépendances et cycle de vie STDIO uniquemen
 
 ### Règle d'import par couche
 
-| Couche             | Peut importer                 | Ne peut jamais importer                                                         |
-| ------------------ | ----------------------------- | ------------------------------------------------------------------------------- |
-| `domain`           | Rien d'externe                | `infrastructure`, `presentation`, MCP SDK, SQLite, YAML, Zod, SearXNG, Crawl4AI |
-| `application`      | `domain`                      | `infrastructure`, MCP SDK, SQLite, HTTP, DNS                                    |
-| `infrastructure`   | `domain`, `application/ports` | `presentation`, `bootstrap`                                                     |
-| `presentation/mcp` | `domain`, `application`       | `infrastructure` directement (via use cases uniquement)                         |
-| `bootstrap`        | Tout                          | Point de composition uniquement                                                 |
+| Couche             | Peut importer           | Ne peut jamais importer                                                         |
+| ------------------ | ----------------------- | ------------------------------------------------------------------------------- |
+| `domain`           | Rien d'externe          | `infrastructure`, `presentation`, MCP SDK, SQLite, YAML, Zod, SearXNG, Crawl4AI |
+| `application`      | `domain`                | `infrastructure`, MCP SDK, SQLite, HTTP, DNS                                    |
+| `infrastructure`   | `domain`, `application` | `presentation`, `bootstrap`                                                     |
+| `presentation/mcp` | `domain`, `application` | `infrastructure` directement (via use cases uniquement)                         |
+| `bootstrap`        | Tout                    | Point de composition uniquement                                                 |
 
 Vérification : `grep -r "from.*infrastructure" src/domain/` doit retourner vide.
 
 ## Frontières V1/V2 non négociables
 
-- Le sous-contrat V1 expose uniquement `search_web` et `fetch_url` ; le serveur complet expose aussi les trois outils V2 documentaires read-only `search_docs`, `list_docs`, `read_doc_section` et l’outil d’inspection local read-only `list_search_history`.
+- Le sous-contrat V1 expose uniquement `search_web` et `fetch_url` ; le serveur complet expose aussi les trois outils V2 documentaires sans mutation du catalogue `search_docs`, `list_docs`, `read_doc_section` et l’outil d’inspection local read-only `list_search_history`.
 - `search_web` découvre des URLs et ne télécharge jamais les pages résultats.
 - `fetch_url` lit une URL publique connue ; il ne recherche pas, ne suit pas de liens de façon autonome, ne s'authentifie pas, ne remplit pas de formulaires, et n'accepte pas de JavaScript, hooks, cookies, proxies ou fichiers fournis par l'appelant.
 - `cache.sqlite` reste un cache Web ; `catalog.db` est le catalogue V2 persistant séparé ; `history.sqlite` est le journal local des occurrences validées de `search_web` et `search_docs`. Aucun de ces trois rôles ne doit être fusionné.

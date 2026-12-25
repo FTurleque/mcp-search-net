@@ -59,9 +59,10 @@ temporaire puis demande au moteur de mise à jour d’activer ce payload.
 
 Le post-install peut configurer les clients MCP détectés. Les règles d’ownership sont strictes :
 
-- une entrée `mcp-search-net` préexistante et non gérée est préservée ;
 - une entrée créée ou déjà suivie par l’installateur est marquée `managed` ;
-- une entrée préexistante est enregistrée `preexisting` sans être remplacée ;
+- une entrée préexistante est enregistrée `preexisting` sans être remplacée par la configuration du
+  ZIP ; le setup, lui, propose de la remplacer si elle diffère de la sienne : désélectionner le client
+  pour la garder ;
 - la désinstallation supprime uniquement les entrées `managed` ;
 - un JSON existant vide ou invalide provoque un échec fermé pour ce client : le fichier n’est pas
   remplacé par une configuration vide ;

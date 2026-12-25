@@ -75,7 +75,7 @@ ultérieur ni le merge de #8 ne peut contourner son gate.
 - [x] GEN-0013 : conserver le SDK MCP actuel au démarrage V2.
 - [x] DATA-0014 : séparation `cache.sqlite` / `catalog.db`.
 - [x] DATA-0015 : FTS5 `contentless-delete`.
-- [x] ARCH-0016 : exposition mixte outil + resources MCP.
+- [x] ARCH-0016, remplacé par ARCH-0020 : exposition mixte outil + resources MCP.
 - [x] BE-0017 : stratégie de recherche décidée sur benchmark V2.13.
 - [x] Schéma catalogue V2 documenté.
 - [x] Synchronisation V2 documentée.
@@ -108,7 +108,7 @@ La V2 reste local-first : SQLite, FTS, BM25, CLI/worker et MCP STDIO. Aucun LLM 
 
 État implémenté dans le candidat `1.1.0` de la PR #8 :
 
-- cinq outils read-only : `search_web`, `fetch_url`, `search_docs`, `list_docs`,
+- cinq outils sans mutation du catalogue : `search_web`, `fetch_url`, `search_docs`, `list_docs`,
   `read_doc_section` ;
 - resources statiques :
   - `mcp-search-net://catalog` ;
@@ -439,7 +439,7 @@ La V2 sera considérée opérationnelle lorsque :
 - [GEN-0013 — Conserver le SDK MCP V1 au démarrage V2](../../architecture/adr/GEN-0013-sdk-mcp-v2-start-decision.md)
 - [DATA-0014 — Isoler le catalogue V2 dans catalog.db](../../architecture/adr/DATA-0014-catalog-db-isolation.md)
 - [DATA-0015 — Utiliser FTS5 contentless-delete](../../architecture/adr/DATA-0015-fts5-contentless-delete.md)
-- [ARCH-0016 — Exposer la V2 avec outil et resources MCP](../../architecture/adr/ARCH-0016-mcp-v2-tools-resources.md)
+- [ARCH-0020 — Exposer le catalogue par des outils ciblés, annotés selon leur effet](../../architecture/adr/ARCH-0020-exposer-le-catalogue-par-des-outils-annotes-selon-leur-effet.md)
 - [BE-0017 — Choisir la stratégie de recherche V2](../../architecture/adr/BE-0017-search-quality-strategy-v2.md)
 - [Schéma catalogue V2](../../developer/reference/catalog-schema-v2.md)
 - [Synchronisation catalogue V2](../../developer/reference/catalog-sync-v2.md)

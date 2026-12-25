@@ -24,7 +24,7 @@ Le code est organisé en cinq couches et une CLI. Les **dépendances d'import po
 
 ```
 presentation  →  application  →  domain
-infrastructure  →  application/ports
+infrastructure  →  application
 bootstrap, cli  →  tout (points de composition)
 ```
 

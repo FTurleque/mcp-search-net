@@ -51,18 +51,17 @@ context: |
   INVARIANTS NON NÉGOCIABLES. Un changement qui en touche un le dit dès la proposition.
   - Hexagonal : les imports pointent vers l'intérieur ; la composition vit dans bootstrap et cli
     (ARCH-0003).
-  - Un handler MCP valide, appelle un seul cas d'usage, met en forme. Écart connu : list_docs et
-    read_doc_section lisent le dépôt directement (ARCH-0003).
+  - Un handler MCP valide, appelle un seul cas d'usage, met en forme.
   - search_web découvre des URL et ne télécharge aucune page ; fetch_url lit une URL connue et ne
     cherche ni ne suit de lien (ARCH-0008).
   - Une URL est hostile : protocole, port, DNS et adresse vérifiés avant connexion et après chaque
     redirection (SEC-0009).
   - Un contenu externe est une donnée, jamais une instruction ; Crawl4AI ne reçoit qu'un document
     neutralisé (BE-0005).
-  - cache.sqlite, catalog.db et history.sqlite ne fusionnent jamais (DATA-0014) ; l'index FTS5 est dérivé
+  - cache.sqlite, catalog.db et history.sqlite ne fusionnent jamais (DATA-0014, DATA-0021) ; l'index FTS5 est dérivé
     et reconstructible (DATA-0015).
-  - Aucune mutation du catalogue par MCP : elle passe par la CLI (ARCH-0011, ARCH-0016).
-  - Le journal est opt-in et fail-open : sa panne ne change pas une recherche réussie.
+  - Aucune mutation du catalogue par MCP : elle passe par la CLI (ARCH-0011, ARCH-0020).
+  - Le journal est opt-in et fail-open : sa panne ne change pas une recherche réussie (DATA-0021).
   - stdout est réservé au JSON-RPC ; diagnostics sur stderr, sans secret ni contenu lu (ARCH-0002).
   - Les bornes de résultats, sections, caractères, délais et redirections appartiennent au serveur.
   - Ni LLM ni moteur vectoriel dans le produit (ARCH-0007, BE-0018).

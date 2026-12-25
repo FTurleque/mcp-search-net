@@ -226,7 +226,7 @@ La V2 intégrée fournit :
 - recherche locale FTS5/BM25 ;
 - synchronisation contrôlée avec ETag, Last-Modified, hash du payload HTTP brut, observations `304`,
   aliases, événements de staleness et redirections permanentes ;
-- outils MCP read-only `search_docs`, `list_docs` et `read_doc_section` ;
+- outils MCP sans mutation du catalogue `search_docs`, `list_docs` et `read_doc_section` ;
 - historique local persistant initialisé par `H001__create_search_history.sql`, activable séparément,
   et exposition read-only optionnelle via `list_search_history` ;
 - resources MCP read-only paginées pour catalogue, sources, documents, versions et sections, avec

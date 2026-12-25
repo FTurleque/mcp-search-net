@@ -29,7 +29,7 @@ Non déterminé : la décision d'origine ne consigne aucune alternative.
 8. Les opérations de synchronisation ne sont pas exposées librement au LLM.
 9. Les migrations SQL sont numérotées, additives et transactionnelles. Celles de la V1 ne créent que `schema_migrations`, `search_cache` et `content_cache`, sans aucune table de catalogue ou d'index.
 
-Périmètre : contrats publics, stockage et exploitation des deux versions. Hors périmètre : le détail des outils V2 ([ARCH-0016](ARCH-0016-mcp-v2-tools-resources.md)).
+Périmètre : contrats publics, stockage et exploitation des deux versions. Hors périmètre : le détail des outils V2 ([ARCH-0020](ARCH-0020-exposer-le-catalogue-par-des-outils-annotes-selon-leur-effet.md)).
 
 ## Do's and Don'ts
 
@@ -60,7 +60,7 @@ Périmètre : contrats publics, stockage et exploitation des deux versions. Hors
 
 ### Automated Enforcement
 
-- Règles Archgate de [DATA-0014](DATA-0014-catalog-db-isolation.md) et d'[ARCH-0016](ARCH-0016-mcp-v2-tools-resources.md).
+- Règles Archgate de [DATA-0014](DATA-0014-catalog-db-isolation.md) et d'[ARCH-0020](ARCH-0020-exposer-le-catalogue-par-des-outils-annotes-selon-leur-effet.md).
 
 ### Manual Enforcement
 
@@ -68,5 +68,5 @@ Périmètre : contrats publics, stockage et exploitation des deux versions. Hors
 
 ## References
 
-- Précisée par : [DATA-0014](DATA-0014-catalog-db-isolation.md) et [ARCH-0016](ARCH-0016-mcp-v2-tools-resources.md)
+- Précisée par : [DATA-0014](DATA-0014-catalog-db-isolation.md) et [ARCH-0020](ARCH-0020-exposer-le-catalogue-par-des-outils-annotes-selon-leur-effet.md)
 - Ancien emplacement : `docs/adr/ADR-011-v1-v2-boundary.md`

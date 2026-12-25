@@ -1,4 +1,4 @@
-> **Relevé historique.** Texte d'origine de la décision, conservé pour ses mesures et ses preuves datées. La décision en vigueur est [ARCH-0016](../../../../architecture/adr/ARCH-0016-mcp-v2-tools-resources.md).
+> **Relevé historique.** Texte d'origine de la décision, conservé pour ses mesures et ses preuves datées. La décision en vigueur est [ARCH-0020](../../../../architecture/adr/ARCH-0020-exposer-le-catalogue-par-des-outils-annotes-selon-leur-effet.md).
 
 # ADR-016 — Exposer la V2 avec des outils ciblés et des resources MCP bornées
 

@@ -21,7 +21,7 @@ Non déterminé : la décision d'origine ne consigne aucune alternative.
 
 Exposer exactement `search_web` et `fetch_url` dans le sous-contrat V1. Le premier ne télécharge pas les résultats ; le second ne recherche ni ne suit les liens automatiquement.
 
-Périmètre : sous-contrat Web V1. Hors périmètre : les outils du catalogue ([ARCH-0016](ARCH-0016-mcp-v2-tools-resources.md)).
+Périmètre : sous-contrat Web V1. Hors périmètre : les outils du catalogue ([ARCH-0020](ARCH-0020-exposer-le-catalogue-par-des-outils-annotes-selon-leur-effet.md)).
 
 ## Do's and Don'ts
 
@@ -52,7 +52,7 @@ Périmètre : sous-contrat Web V1. Hors périmètre : les outils du catalogue ([
 
 ### Automated Enforcement
 
-- Tests de `tests/application/` et de `tests/contract/`. L'inventaire complet est contrôlé par la règle d'[ARCH-0016](ARCH-0016-mcp-v2-tools-resources.md).
+- Tests de `tests/application/` et de `tests/contract/`. L'inventaire complet est contrôlé par la règle d'[ARCH-0020](ARCH-0020-exposer-le-catalogue-par-des-outils-annotes-selon-leur-effet.md).
 
 ### Manual Enforcement
 
@@ -60,5 +60,5 @@ Périmètre : sous-contrat Web V1. Hors périmètre : les outils du catalogue ([
 
 ## References
 
-- Complétée par : [ARCH-0011](ARCH-0011-v1-v2-boundary.md) et [ARCH-0016](ARCH-0016-mcp-v2-tools-resources.md)
+- Complétée par : [ARCH-0011](ARCH-0011-v1-v2-boundary.md) et [ARCH-0020](ARCH-0020-exposer-le-catalogue-par-des-outils-annotes-selon-leur-effet.md)
 - Ancien emplacement : `docs/adr/ADR-008-deux-outils-v1.md`

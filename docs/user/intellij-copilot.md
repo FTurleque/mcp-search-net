@@ -140,7 +140,7 @@ Les logs du serveur apparaissent sur `stderr`. Aucune sortie libre ne doit appar
 
 ## Vérification du contrat final V1/V2
 
-Le candidat `1.1.0` expose exactement cinq outils read-only :
+Le candidat `1.1.0` expose exactement cinq outils, dont aucun ne modifie le catalogue :
 
 ```text
 search_web

@@ -5,7 +5,7 @@
 - **Couverture fonctionnelle** : V2.5 — synchronisation incrémentale et obsolescence.
 - **Statut courant** : comportement implémenté dans la série `1.1.x`, soumis aux gates de livraison
   décrits dans [`docs/project/governance/current-state.md`](../../project/governance/current-state.md).
-- **Décisions liées** : ARCH-0011, DATA-0014, ARCH-0016.
+- **Décisions liées** : ARCH-0011, DATA-0014, ARCH-0020.
 
 ## Objectif
 

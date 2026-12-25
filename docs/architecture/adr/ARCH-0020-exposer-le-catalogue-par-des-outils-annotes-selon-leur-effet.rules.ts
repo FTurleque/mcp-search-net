@@ -1,6 +1,7 @@
 /// <reference path="../rules.d.ts" />
 
-// Règles de l'ADR ARCH-0016 : les outils enregistrés sont ceux de la référence, aucun n'est destructif.
+// Règles de l'ADR ARCH-0020 : les outils enregistrés sont ceux de la référence, aucun n'est destructif et chacun est
+// annoté selon son effet.
 
 /** Le code sans ses commentaires ; les numéros de ligne sont conservés. */
 function withoutComments(text: string): string {
@@ -10,6 +11,9 @@ function withoutComments(text: string): string {
 }
 
 const REFERENCE = 'docs/developer/reference/tools.md';
+/** Outils qui peuvent écrire le cache ou le journal local. */
+const WRITING_TOOLS = ['search_web', 'fetch_url', 'search_docs'];
+const WEB_TOOLS = ['search_web', 'fetch_url'];
 const REGISTRATION = /\bregisterTool\s*\(\s*(['"`]?)([\w-]*)\1/g;
 
 async function registrations(
@@ -22,6 +26,14 @@ async function registrations(
       match[1] === '' ? '' : (match[2] as string),
     );
     if (names.length > 0) found.push({ file, code, names });
+  }
+  for (const file of await ctx.glob('src/presentation/**/*.ts')) {
+    if (/\bserver\s*\.\s*tool\s*\(/.test(withoutComments(await ctx.readFile(file)))) {
+      ctx.report.violation({
+        message: 'Outil déclaré par server.tool : les règles ne lisent que registerTool.',
+        file,
+      });
+    }
   }
   if (found.length === 0) {
     ctx.report.violation({
@@ -86,6 +98,34 @@ export default {
               file,
               fix: 'Déclarer destructiveHint: false pour chaque outil ; une mutation appartient à la CLI.',
             });
+          }
+        }
+      },
+    },
+    'tool-annotations-match-effect': {
+      description: "readOnlyHint, idempotentHint et openWorldHint suivent l'effet de chaque outil",
+      severity: 'error',
+      async check(ctx) {
+        for (const { file, code } of await registrations(ctx)) {
+          for (const block of code.split(/\bregisterTool\s*\(/).slice(1)) {
+            const name = /^\s*['"`]([\w-]+)/.exec(block)?.[1];
+            if (name === undefined) continue; // signalé par registered-tools-match-reference
+            const local = String(!WRITING_TOOLS.includes(name));
+            const hints = {
+              readOnlyHint: local,
+              idempotentHint: local,
+              openWorldHint: String(WEB_TOOLS.includes(name)),
+            };
+            for (const [hint, expected] of Object.entries(hints)) {
+              const actual = new RegExp(`\\b${hint}\\s*:\\s*(\\w+)`).exec(block)?.[1] ?? 'absent';
+              if (actual !== expected) {
+                ctx.report.violation({
+                  message: `${name} : ${hint} vaut ${actual}, attendu ${expected}.`,
+                  file,
+                  fix: 'Annoter selon les écritures réelles ; un changement de contrat demande un nouvel ADR.',
+                });
+              }
+            }
           }
         }
       },

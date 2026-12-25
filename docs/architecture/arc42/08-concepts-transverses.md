@@ -35,7 +35,7 @@ Toutes les réponses JSON MCP contenant du contenu Web ou documentaire sont marq
 
 ### robots.txt
 
-Chargé depuis la racine de l'origine uniquement ; appliqué à toutes les ressources de l'origine, y compris les chemins se terminant par `/robots.txt`. Supporte les jokers `*`, l'ancre terminale `$` et la priorité `Allow` à spécificité égale. Le budget d’octets est partagé entre `robots.txt`, redirections et ressource cible ; la deadline de l’opération couvre aussi les validations initiale/finale et le fallback natif Crawl4AI.
+Décision : [SEC-0023](../adr/SEC-0023-respecter-robots-txt-avant-chaque-telechargement.md). Chargé depuis la racine de l'origine uniquement ; appliqué à toutes les ressources de l'origine, y compris les chemins se terminant par `/robots.txt`. Supporte les jokers `*`, l'ancre terminale `$` et la priorité `Allow` à spécificité égale. Le budget d’octets est partagé entre `robots.txt`, redirections et ressource cible ; la deadline de l’opération couvre aussi les validations initiale/finale et le fallback natif Crawl4AI.
 
 ---
 
@@ -73,7 +73,7 @@ Migrations C001–C014, appliquées dans l'ordre, immuables (checksum SHA-256) :
 
 ### Schéma du journal (`history.sqlite`)
 
-H001 crée `search_history`. Le journal est désactivé par défaut ; activé, il garde 90 jours et 20 000 entrées par défaut. Il stocke la requête validée, des paramètres non secrets et des métadonnées d'exécution, jamais un contenu de page ou de section.
+Décision : [DATA-0021](../adr/DATA-0021-tenir-un-journal-local-separe-et-optionnel.md). H001 crée `search_history`. Le journal est désactivé par défaut ; activé, il garde 90 jours et 20 000 entrées par défaut. Il stocke la requête validée, des paramètres non secrets et des métadonnées d'exécution, jamais un contenu de page ou de section.
 
 ### Politique de rétention
 
@@ -87,7 +87,7 @@ H001 crée `search_history`. Le journal est désactivé par défaut ; activé, i
 
 - **Contrat MCP** : `schemaVersion = "1.0"` dans toutes les réponses JSON. Évolutions compatibles uniquement tant que la version reste à `"1.0"` (champs additifs, pas de renommage ni suppression).
 - **Codes d'erreur publics** : stables par conception — `BLOCKED_ADDRESS`, `SEARCH_PROVIDER_UNAVAILABLE`, `CONTENT_PROVIDER_UNAVAILABLE`, `INVALID_ARGUMENT`, `INVALID_URL`, `REQUEST_TIMEOUT`, `RESPONSE_TOO_LARGE`, `HTTP_ERROR`, `NO_RELEVANT_CONTENT`, etc.
-- **Annotations MCP** : décrites en [section 3.4](03-contexte-perimetre.md) ; l'écart entre la décision et le code est consigné dans [ARCH-0016](../adr/ARCH-0016-mcp-v2-tools-resources.md).
+- **Annotations MCP** : décrites en [section 3.4](03-contexte-perimetre.md) ; la décision est dans [ARCH-0020](../adr/ARCH-0020-exposer-le-catalogue-par-des-outils-annotes-selon-leur-effet.md).
 
 ---
 
@@ -152,14 +152,14 @@ Variables d'environnement supportées : `MCP_CONFIG_PATH`, `MCP_PROFILE`, `MCP_L
 
 ## 8.9 Persistance
 
-| Données                | Stockage                         | Politique                                               |
-| ---------------------- | -------------------------------- | ------------------------------------------------------- |
-| Résultats de recherche | `cache.sqlite` / `search_cache`  | TTL 1 h, stale retention 7 j                            |
-| Contenu Web            | `cache.sqlite` / `content_cache` | TTL 6–24 h selon type                                   |
-| Sources documentaires  | `catalog.db`                     | Permanentes, CRUD CLI                                   |
-| Documents / versions   | `catalog.db`                     | Versionnés, purge explicite                             |
-| Sections de contenu    | `catalog.db`                     | ≤ 12 000 chars/section, chunking avec overlap 400 chars |
-| Index FTS5             | `catalog.db` (dérivé)            | Reconstructible (`catalog rebuild-index`)               |
+| Données                | Stockage                         | Politique                                                                                                                                         |
+| ---------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Résultats de recherche | `cache.sqlite` / `search_cache`  | TTL 1 h, stale retention 7 j                                                                                                                      |
+| Contenu Web            | `cache.sqlite` / `content_cache` | TTL 6–24 h selon type                                                                                                                             |
+| Sources documentaires  | `catalog.db`                     | Permanentes, CRUD CLI                                                                                                                             |
+| Documents / versions   | `catalog.db`                     | Versionnés, purge explicite                                                                                                                       |
+| Sections de contenu    | `catalog.db`                     | ≤ 12 000 chars/section, morceaux recouvrants de 400 caractères ([DATA-0024](../adr/DATA-0024-decouper-les-sections-longues-avec-recouvrement.md)) |
+| Index FTS5             | `catalog.db` (dérivé)            | Reconstructible (`catalog rebuild-index`)                                                                                                         |
 
 Les deux namespaces du cache partagent une limite LRU globale de 2 000 entrées et 256 Mio de
 payloads JSON sérialisés par défaut. La rétention stale est appliquée avant ces deux bornes.

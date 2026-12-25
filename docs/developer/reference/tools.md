@@ -126,7 +126,7 @@ En mode `auto`, le rendu natif n'est tenté qu'après une extraction statique in
 
 ## `search_docs`
 
-Recherche dans le catalogue documentaire local V2. L'outil est read-only, idempotent et n'appelle ni Web, ni Crawl4AI, ni API payante.
+Recherche dans le catalogue documentaire local V2. L'outil ne modifie pas le catalogue, peut écrire une occurrence dans l'historique local et n'appelle ni Web, ni Crawl4AI, ni API payante.
 
 Entrées :
 
