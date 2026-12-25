@@ -20,12 +20,12 @@ Si la description est vide ou incomplète, demander le comportement attendu, le 
 3. **Threat-modeler** les nouvelles entrées et interactions externes avant de coder.
 4. **Implémenter** couche par couche, en commençant par les types domain et les ports application.
 5. **Tester** avec des tests déterministes offline ; indiquer explicitement ce qui requiert un test live.
-6. **Documenter** : `docs/reference/tools.md`, `docs/reference/configuration.md` si nécessaire.
+6. **Documenter** : `docs/developer/reference/tools.md`, `docs/user/configuration.md` si nécessaire.
 7. **Valider** : `npm run check` sous Node 24 avant de conclure.
 
 ## Invariants V1 non négociables
 
-- Les six outils documentés dans `docs/reference/tools.md` forment le contrat public (`list_search_history` en opt-in) — aucun ajout sans autorisation roadmap
+- Les six outils documentés dans `docs/developer/reference/tools.md` forment le contrat public (`list_search_history` en opt-in) — aucun ajout sans autorisation roadmap
 - `search_web` découvre des URLs, ne télécharge jamais les pages résultats
 - `fetch_url` lit une URL publique connue — ne suit pas de liens ni ne remplit de formulaires
 - SQLite reste un cache, pas un index permanent
@@ -34,7 +34,7 @@ Si la description est vide ou incomplète, demander le comportement attendu, le 
 ## Périmètre autorisé
 
 > Référence le numéro de phase ou d'item roadmap qui autorise ce développement :
-> `docs/planning/roadmap-v1-operationnelle.md` — Phase X, item Y
+> `docs/project/governance/roadmap-v1-operationnelle.md` — Phase X, item Y
 
 ## Critères d'acceptation
 

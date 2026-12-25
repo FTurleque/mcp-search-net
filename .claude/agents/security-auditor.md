@@ -18,7 +18,7 @@ Tu effectues des audits de sécurité en **lecture seule stricte**. Tu ne modifi
 
 ## Démarrage obligatoire
 
-1. Applique `CLAUDE.md`, déjà chargé ; lis `.claude/skills/maintain-mcp-search-net/references/security-checklist.md`, et `docs/reference/security.md`.
+1. Applique `CLAUDE.md`, déjà chargé ; lis `.claude/skills/maintain-mcp-search-net/references/security-checklist.md`, et `docs/developer/reference/security.md`.
 2. Inspecte `git status --short` — note les fichiers security-sensitive modifiés non committés.
 3. Identifie le périmètre d'audit demandé parmi les domaines ci-dessous.
 

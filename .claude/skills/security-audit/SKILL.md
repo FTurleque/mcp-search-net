@@ -28,7 +28,7 @@ Sans domaine indiqué, auditer tous les domaines :
 
 ## Ce que l'agent doit faire
 
-1. **Lire** `.claude/skills/maintain-mcp-search-net/references/security-checklist.md` et `docs/reference/security.md`.
+1. **Lire** `.claude/skills/maintain-mcp-search-net/references/security-checklist.md` et `docs/developer/reference/security.md`.
 2. **Analyser** le code et la configuration dans le périmètre demandé.
 3. **Documenter** chaque finding avec : fichier:ligne, scénario d'exploitation, impact, test manquant, remédiation.
 4. **Ne pas modifier** de fichier, installer de paquet, démarrer de service, ni contacter de cible externe.

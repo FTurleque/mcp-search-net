@@ -7,9 +7,9 @@ const failures = [];
 
 const packageJson = readJson('package.json');
 const packageLock = readJson('package-lock.json');
-const currentStatePath = 'docs/status/current-state.md';
+const currentStatePath = 'docs/project/governance/current-state.md';
 const currentState = readText(currentStatePath);
-const clientCertificationPath = 'docs/planning/client-certification-current.md';
+const clientCertificationPath = 'docs/project/validation/client-certification-current.md';
 const clientCertification = readText(clientCertificationPath);
 
 const markdownFiles = [
@@ -18,6 +18,7 @@ const markdownFiles = [
   'CLAUDE.md',
   ...walkMarkdown('docs'),
   ...walkMarkdown('.github'),
+  ...walkMarkdown('.archgate'),
   ...['agents', 'rules', 'skills'].flatMap((name) => walkMarkdown(`.claude/${name}`)),
 ];
 
@@ -99,7 +100,8 @@ function validateMarkdownLinks(file) {
 }
 
 function validateNpmScriptReferences() {
-  const currentDocs = markdownFiles.filter((file) => !file.startsWith('docs/planning/'));
+  const datedRecords = /^docs\/project\/(?:validation|research|audits|roadmap|history)\//u;
+  const currentDocs = markdownFiles.filter((file) => !datedRecords.test(file));
   for (const file of currentDocs) {
     for (const match of readText(file).matchAll(/npm run ([a-zA-Z0-9:_-]+)/gu)) {
       const script = match[1];
@@ -111,24 +113,42 @@ function validateNpmScriptReferences() {
 }
 
 function validateAdrIndex() {
-  const index = readText('docs/adr/README.md');
-  const adrFiles = readdirSync(resolve(root, 'docs/adr'))
-    .filter((name) => /^ADR-\d{3}-.+\.md$/u.test(name))
+  const index = readText('docs/architecture/adr/README.md');
+  const adrFiles = readdirSync(resolve(root, 'docs/architecture/adr'))
+    .filter((name) => /^[A-Z]+-\d{4}-.+\.md$/u.test(name))
     .sort();
-  for (const adr of adrFiles) requireText(index, adr, `docs/adr/README.md: ADR absent ${adr}`);
+  assert(adrFiles.length > 0, 'docs/architecture/adr: aucun ADR trouvé');
+  for (const adr of adrFiles)
+    requireText(index, adr, `docs/architecture/adr/README.md: ADR absent ${adr}`);
 }
 
 function validateDocumentationIndex() {
-  const index = readText('docs/README.md');
-  const required = [
-    'status/current-state.md',
-    'getting-started/catalog-token-budget.md',
-    'reference/catalog-semantic-search-v2.md',
-    'operations/install-user-lock.md',
-    'development/local-git-hooks.md',
-    'adr/ADR-017-search-quality-strategy-v2.md',
-  ];
-  for (const path of required) requireText(index, path, `docs/README.md: entrée absente ${path}`);
+  const areas = ['architecture', 'developer', 'project', 'user'];
+  const entries = readdirSync(resolve(root, 'docs')).sort();
+  assert(
+    entries.join() === ['README.md', ...areas].join(),
+    `docs/: contenu de premier niveau inattendu: ${entries.join(', ')}`,
+  );
+  const entryPoint = readText('docs/README.md');
+  for (const area of areas)
+    requireText(entryPoint, `(${area}/README.md)`, `docs/README.md: entrée absente ${area}/`);
+
+  // docs/architecture has its own index, organised by arc42 section.
+  for (const area of ['developer', 'project', 'user']) {
+    const pages = walkMarkdown(`docs/${area}`).filter(
+      (file) =>
+        !file.endsWith('/README.md') &&
+        !file.startsWith('docs/project/history/adr/') &&
+        !file.startsWith('docs/project/rapport-supervisor/'),
+    );
+    assert(pages.length > 0, `docs/${area}: aucune page trouvée`);
+    for (const page of pages) {
+      const name = page.slice(page.lastIndexOf('/') + 1);
+      const index = `${dirname(page)}/README.md`;
+      if (!existsSync(resolve(root, index))) failures.push(`${index}: index absent`);
+      else requireText(readText(index), `(${name})`, `${index}: entrée absente ${name}`);
+    }
+  }
 }
 
 function validatePublicContractInventory() {
@@ -136,7 +156,7 @@ function validatePublicContractInventory() {
   const catalogTools = readText('src/presentation/mcp/catalog-tools-registration.ts');
   const historyTool = readText('src/presentation/mcp/search-history-tool.ts');
   const resources = readText('src/presentation/mcp/catalog-resources.ts');
-  const toolsReference = readText('docs/reference/tools.md');
+  const toolsReference = readText('docs/developer/reference/tools.md');
   const readme = readText('README.md');
   const agentsGuide = readText('AGENTS.md');
   const claudeGuide = readText('CLAUDE.md');
@@ -156,7 +176,7 @@ function validatePublicContractInventory() {
   requireText(
     toolsReference,
     'history.exposeTool: true',
-    'docs/reference/tools.md: caractère opt-in de list_search_history absent',
+    'docs/developer/reference/tools.md: caractère opt-in de list_search_history absent',
   );
   // Anti-drift guard: the agent-facing instruction files (AGENTS.md, CLAUDE.md)
   // are redundant sources of truth for the public tool inventory. A tool present in the code/docs contract but missing from any of these files is a
@@ -167,7 +187,11 @@ function validatePublicContractInventory() {
   ];
   for (const [tool, implementation] of tools) {
     requireText(implementation, `'${tool}'`, `outil absent du serveur: ${tool}`);
-    requireText(toolsReference, `\`${tool}\``, `docs/reference/tools.md: outil absent ${tool}`);
+    requireText(
+      toolsReference,
+      `\`${tool}\``,
+      `docs/developer/reference/tools.md: outil absent ${tool}`,
+    );
     requireText(currentState, `\`${tool}\``, `${currentStatePath}: outil absent ${tool}`);
     requireText(readme, `\`${tool}\``, `README.md: outil absent ${tool}`);
     requireText(
@@ -186,7 +210,7 @@ function validatePublicContractInventory() {
     requireText(
       toolsReference,
       `\`${option}\``,
-      `docs/reference/tools.md: option search_docs absente ${option}`,
+      `docs/developer/reference/tools.md: option search_docs absente ${option}`,
     );
   }
 
@@ -315,7 +339,7 @@ function validateEnvironmentInventory() {
 function validatePostMergeTruth() {
   const readme = readText('README.md');
   const ci = readText('.github/workflows/ci.yml');
-  const windowsGuide = readText('docs/getting-started/installation-windows.md');
+  const windowsGuide = readText('docs/user/installation-windows.md');
 
   requireText(
     currentState,

@@ -21,9 +21,9 @@ Cette validation finale clôt officiellement la V1 opérationnelle de mcp-search
 
 ### Versions cibles
 
-Selon [.nvmrc](../../.nvmrc) : Node.js 24.17.0  
-Selon [package.json](../../package.json) engines : `>=24 <25`  
-SDK MCP selon [ADR-002](../adr/ADR-002-mcp-stdio.md) : `@modelcontextprotocol/sdk@1.29.0`
+Selon [.nvmrc](../../../.nvmrc) : Node.js 24.17.0  
+Selon [package.json](../../../package.json) engines : `>=24 <25`  
+SDK MCP selon [ADR-002](../../architecture/adr/ARCH-0002-mcp-stdio.md) : `@modelcontextprotocol/sdk@1.29.0`
 
 ## 2. Validation déterministe complète
 
@@ -100,9 +100,9 @@ docker compose ps
 
 Fichiers à inspecter :
 
-- [package.json](../../package.json) : `"@modelcontextprotocol/sdk": "1.29.0"`
-- [ADR-002](../adr/ADR-002-mcp-stdio.md) : décision d'utiliser SDK V1 stable
-- [src/presentation/mcp/mcp-server.ts](../../src/presentation/mcp/mcp-server.ts) : imports `McpServer`, `StdioServerTransport`, `registerTool`
+- [package.json](../../../package.json) : `"@modelcontextprotocol/sdk": "1.29.0"`
+- [ADR-002](../../architecture/adr/ARCH-0002-mcp-stdio.md) : décision d'utiliser SDK V1 stable
+- [src/presentation/mcp/mcp-server.ts](../../../src/presentation/mcp/mcp-server.ts) : imports `McpServer`, `StdioServerTransport`, `registerTool`
 
 **Résultat attendu** : ✅ SDK 1.29.0 V1 stable confirmé
 
@@ -112,9 +112,9 @@ Fichiers à inspecter :
 
 Fichiers clés :
 
-- [src/presentation/mcp/schemas/search-web-schema.ts](../../src/presentation/mcp/schemas/search-web-schema.ts) : `maxResults` validé `z.number().int().min(1).max(maximumResults)` → rejet si invalide
+- [src/presentation/mcp/schemas/search-web-schema.ts](../../../src/presentation/mcp/schemas/search-web-schema.ts) : `maxResults` validé `z.number().int().min(1).max(maximumResults)` → rejet si invalide
 - `timeRange` enum `['day', 'month', 'year']` → `'week'` invalide
-- [tests/security/](../../tests/security/) : 61 tests SSRF prouvant non-contact
+- [tests/security/](../../../tests/security/) : 61 tests SSRF prouvant non-contact
 
 **Résultat attendu** : ✅ Validations strictes, rejet, pas plafonnement silencieux
 
@@ -144,7 +144,7 @@ npm run test:e2e  # Lance scripts/run-live-tests.mjs
 
 ### Configuration MCP dans IntelliJ
 
-Suivre [docs/getting-started/intellij-copilot.md](../getting-started/intellij-copilot.md) et [docs/planning/recette-intellij-v1.md](recette-intellij-v1.md).
+Suivre [docs/getting-started/intellij-copilot.md](../../user/intellij-copilot.md) et [docs/planning/recette-intellij-v1.md](recette-intellij-v1.md).
 
 #### Option A : Node local
 

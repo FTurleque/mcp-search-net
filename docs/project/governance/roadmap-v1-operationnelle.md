@@ -34,7 +34,7 @@ La V2 (catalogue documentaire, FTS5, synchronisation, versions, embeddings) doit
 | Phase 8 — Stratégie de tests       | ✅ Terminée le 22 juin 2026 | 134 requis, intégration déterministe 25/25 et E2E 7/7                                                           |
 | Phase 9 — Documentation et recette | 🟡 Partielle                | Déterministe, E2E STDIO, Compose, Docker live et lancement manuel IntelliJ validés — UI Copilot Chat en attente |
 
-Le détail des preuves est conservé dans les rapports de validation des [phases 0 et 1](validation-phase-0-1.md), de la [phase 2](validation-phase-2.md), des [phases 3 et 4](validation-phase-3-4.md), des [phases 5 à 7](validation-phase-5-7.md) et des [phases 8 et 9](validation-phase-8-9.md).
+Le détail des preuves est conservé dans les rapports de validation des [phases 0 et 1](../validation/validation-phase-0-1.md), de la [phase 2](../validation/validation-phase-2.md), des [phases 3 et 4](../validation/validation-phase-3-4.md), des [phases 5 à 7](../validation/validation-phase-5-7.md) et des [phases 8 et 9](../validation/validation-phase-8-9.md).
 
 ## État vérifié au moment de l'audit
 
@@ -256,9 +256,9 @@ Zone principale : `src/infrastructure/security` et chemin complet jusqu'à Crawl
 
 **Statut : 🟡 PARTIELLE — partie automatisable et lancement manuel IntelliJ/Windows validés ; AC-02 exige encore la preuve UI Copilot Chat.**
 
-- [x] Mettre à jour `docs/reference/tools.md` avec les contrats exacts, avertissements, erreurs et exemples de réponses compactes.
+- [x] Mettre à jour `docs/developer/reference/tools.md` avec les contrats exacts, avertissements, erreurs et exemples de réponses compactes.
 - [x] Mettre à jour configuration, sécurité, tests, dépannage et installation après validation réelle.
-- [x] Ajouter `docs/adr/ADR-001` à `ADR-010` conformément à l'annexe B.
+- [x] Ajouter les ADR GEN-0001 à DATA-0010 conformément à l'annexe B.
 - [x] Ajouter une matrice de traçabilité exigences → code → tests → critères d'acceptation.
 - [x] Exécuter le benchmark de l'annexe D sur GitHub Copilot/MCP, JetBrains, Java, Maven, Quarkus, JavaFX, Oracle, Sonar et Docker.
 - [x] Mesurer taux officiel, pertinence, fraîcheur, qualité d'extraction, taille de contexte, latence MISS/HIT et résilience.
@@ -296,7 +296,7 @@ Réserves ouvertes :
   - AC-02 IntelliJ/Copilot : lancement manuel IntelliJ/Windows validé, UI Copilot Chat en attente
   - CI GitHub Actions : en attente du push du commit candidat
 
-V2 STUDY GO     — autorisé (ADR-011 + ADR-012 définissent la frontière)
+V2 STUDY GO     — autorisé (ARCH-0011 + ADR-012 définissent la frontière)
 V2 BUILD NO-GO  — en attente : UI Copilot Chat + CI verte
 ```
 

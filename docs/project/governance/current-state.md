@@ -2,7 +2,7 @@
 
 Ce document décrit l’état fonctionnel et architectural autoritatif du produit courant. Les SHA et
 exécutions CI cités ici sont des **preuves datées de qualification** et non une identité dynamique du
-HEAD Git : le HEAD réel reste déterminé par le dépôt. Les documents datés sous `docs/planning/`
+HEAD Git : le HEAD réel reste déterminé par le dépôt. Les documents datés sous `docs/project/`
 restent des preuves historiques. Le statut dynamique des branches et pull requests n’est pas recopié
 ici : GitHub reste l’autorité pour savoir si un candidat est ouvert, mergé ou remplacé.
 

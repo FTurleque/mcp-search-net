@@ -1,0 +1,19 @@
+{
+  "_doc": "Surcharges du superviseur de code pour mcp-search-net ; le reste vient de la configuration globale. log_subdir : dossier local, ignoré par Git. quiet_paths : relevés datés que le superviseur ne relit pas.",
+  "log_subdir": "docs/project/rapport-supervisor",
+  "quiet_paths": [
+    "docs/project/validation/**",
+    "docs/project/audits/**",
+    "docs/project/research/**",
+    "docs/project/history/**"
+  ],
+  "llm": {
+    "on_subagent_stop": false,
+    "convention_files": [
+      "CLAUDE.md",
+      "AGENTS.md",
+      ".claude/rules/typescript-architecture.md",
+      ".claude/rules/security-sensitive.md"
+    ]
+  }
+}

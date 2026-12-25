@@ -78,4 +78,4 @@ sections, la resource paginée reste à 15 636 caractères au p95, soit environ 
 réduction mesurée est de 99,67 %.
 
 Rapport brut :
-[`benchmark-mcp-response-size-2026-07-29.json`](../planning/benchmark-results/benchmark-mcp-response-size-2026-07-29.json).
+[`benchmark-mcp-response-size-2026-07-29.json`](../project/research/benchmark-results/benchmark-mcp-response-size-2026-07-29.json).

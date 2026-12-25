@@ -302,7 +302,7 @@ bornée.
 
 ## Annotations et erreurs
 
-Les outils sont déclarés en lecture seule et non destructifs. Les erreurs de validation, sécurité, dépendance indisponible et délai sont converties en erreurs MCP lisibles, tandis que les détails techniques sont journalisés sur `stderr`.
+Aucun outil n’est destructif. `list_docs`, `read_doc_section` et `list_search_history` sont annoncés en lecture seule et idempotents ; `search_web`, `fetch_url` et `search_docs` ne le sont pas, car ils peuvent écrire le cache ou l’historique. Les erreurs de validation, sécurité, dépendance indisponible et délai sont converties en erreurs MCP lisibles, tandis que les détails techniques sont journalisés sur `stderr`.
 
 Une erreur MCP expose son code et son `requestId` dans le contenu textuel. Sa structure complète est placée dans la métadonnée MCP namespacée `mcp-search-net/error` ; elle n'est pas placée dans `structuredContent`, réservé au schéma de succès annoncé par l'outil.
 

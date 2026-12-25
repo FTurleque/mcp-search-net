@@ -8,7 +8,7 @@ on:
       - scripts/certify-native-clients.ps1
       - scripts/validate-native-client-certification-wiring.ps1
       - packaging/windows/configure-install.ps1
-      - docs/planning/client-certification-current.md
+      - docs/project/validation/client-certification-current.md
       - .github/workflows/native-client-certification-smoke.yml
   workflow_dispatch:
 

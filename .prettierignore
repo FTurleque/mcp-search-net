@@ -11,8 +11,8 @@ catalog-migrations/*.sql
 scripts/benchmark-local-embeddings.py
 
 # Historical evidence stays byte-stable; current documentation is formatted.
-docs/planning/validation-*.md
-docs/planning/status-v2-7.md
+docs/project/validation/validation-*.md
+docs/project/validation/status-v2-7.md
 
 # Versioned benchmark fixtures are machine-readable and validated structurally by tests.
 benchmarks/v2-search-quality/*.json
@@ -21,3 +21,10 @@ benchmarks/v2-search-quality/*.json
 .claude/settings.local.json
 .claude/worktrees
 .claude/agent-memory
+
+# Archgate generates these type declarations.
+.archgate/rules.d.ts
+docs/architecture/rules.d.ts
+
+# Local code-supervisor reports.
+docs/project/rapport-supervisor

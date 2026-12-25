@@ -4,10 +4,10 @@
 
 - **Phase historique d'introduction** : V2.11 — pagination et lectures ciblées
 - **État courant** : schéma du candidat `1.1.0`; verdict de livraison dans
-  [`docs/status/current-state.md`](../status/current-state.md)
+  [`docs/project/governance/current-state.md`](../../project/governance/current-state.md)
 - **Portée** : schéma implémenté par `C001` à `C009`
 - **Base cible** : `.data/catalog.db`
-- **Décision liée** : ADR-014, ADR-015
+- **Décision liée** : DATA-0014, DATA-0015
 
 ## Principes
 

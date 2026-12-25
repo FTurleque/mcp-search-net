@@ -1,7 +1,7 @@
 # Roadmap V2 — Catalogue documentaire et recherche avancée
 
 > **Statut courant** : candidat `1.1.0` en qualification finale, non publié. Le verdict et les gates
-> du checkout sont centralisés dans [`docs/status/current-state.md`](../status/current-state.md).
+> du checkout sont centralisés dans [`docs/project/governance/current-state.md`](current-state.md).
 >
 > **Dernière preuve historique** : 2026-07-29 — V2.13 qualifiée exact-head, mergée dans
 > `feat/v2-catalog-storage` via PR #24 et réconciliée post-merge ; prochain jalon : V2.14 / #17.
@@ -51,7 +51,7 @@ archivent chacune la qualification exact-head et la vérification que leur merge
 changement de contenu.
 
 Le hardening post-audit suit V2.9 à V2.15. V2.9 remplace les écritures fractionnées par une primitive
-de révision atomique, réconcilie ADR-015 via C007, protège les migrations par checksum et étend
+de révision atomique, réconcilie DATA-0015 via C007, protège les migrations par checksum et étend
 `catalog verify`. Les tranches V2.9 à V2.13 sont maintenant intégrées et qualifiées. Aucun item
 ultérieur ni le merge de #8 ne peut contourner son gate.
 
@@ -61,22 +61,22 @@ ultérieur ni le merge de #8 ne peut contourner son gate.
 
 - [x] Critères d'acceptation V1 validés.
 - [x] Recette IntelliJ/Copilot V1 réalisée avec `search_web` et `fetch_url`.
-- [x] Rapport de validation finale archivé dans `docs/planning/validation-v1-recette-finale-2026-06-27.md`.
+- [x] Rapport de validation finale archivé dans `docs/project/validation/validation-v1-recette-finale-2026-06-27.md`.
 
 ### PR-02 : Contrats V1 gelés
 
-- [x] ADR-011 publié : frontière V1/V2 définie.
+- [x] ARCH-0011 publié : frontière V1/V2 définie.
 - [x] Outils publics V1 gelés : `search_web` et `fetch_url`.
 - [x] Cache V1 confirmé opportuniste et supprimable.
 
 ### PR-03 : Décisions architecture V2
 
-- [x] ADR-010 : SQLite FTS5 et BM25.
-- [x] ADR-013 : conserver le SDK MCP actuel au démarrage V2.
-- [x] ADR-014 : séparation `cache.sqlite` / `catalog.db`.
-- [x] ADR-015 : FTS5 `contentless-delete`.
-- [x] ADR-016 : exposition mixte outil + resources MCP.
-- [x] ADR-017 : stratégie de recherche décidée sur benchmark V2.13.
+- [x] DATA-0010 : SQLite FTS5 et BM25.
+- [x] GEN-0013 : conserver le SDK MCP actuel au démarrage V2.
+- [x] DATA-0014 : séparation `cache.sqlite` / `catalog.db`.
+- [x] DATA-0015 : FTS5 `contentless-delete`.
+- [x] ARCH-0016 : exposition mixte outil + resources MCP.
+- [x] BE-0017 : stratégie de recherche décidée sur benchmark V2.13.
 - [x] Schéma catalogue V2 documenté.
 - [x] Synchronisation V2 documentée.
 - [x] Benchmark V2 documenté et exécuté.
@@ -126,7 +126,7 @@ La V2 reste local-first : SQLite, FTS, BM25, CLI/worker et MCP STDIO. Aucun LLM 
   - `mcp-search-net://sections/page/{offset}` ;
   - `mcp-search-net://sections/{sectionId}`.
 
-La recette de spike IntelliJ/Copilot est prête dans `docs/planning/spike-intellij-copilot-mcp-v2.md`. Son exécution manuelle reste obligatoire avant gel définitif du contrat utilisateur.
+La recette de spike IntelliJ/Copilot est prête dans `docs/project/research/spike-intellij-copilot-mcp-v2.md`. Son exécution manuelle reste obligatoire avant gel définitif du contrat utilisateur.
 
 ## Phases
 
@@ -223,8 +223,8 @@ Validation locale V2.6 :
 - 35 fichiers de tests passés.
 - 180 tests passés.
 - `npm run catalog:maintain -- --path .data/catalog-spike.db` : OK sur le catalogue de spike.
-- Statut archivé dans [`status-v2-6.md`](status-v2-6.md).
-- Validation archivée dans [`validation-v2-6-local-success-2026-07-05.md`](validation-v2-6-local-success-2026-07-05.md).
+- Statut archivé dans [`status-v2-6.md`](../validation/status-v2-6.md).
+- Validation archivée dans [`validation-v2-6-local-success-2026-07-05.md`](../validation/validation-v2-6-local-success-2026-07-05.md).
 
 ### V2.7 — Prototype de reranking lexical local
 
@@ -241,7 +241,7 @@ Réconciliation V2.13 :
 - [x] Anciens symboles `semantic`/`hybrid` trompeurs retirés du build courant.
 - [x] Benchmark comparatif exécuté sur 10 000 sections et 50 requêtes annotées.
 - [x] Gain qualité du reranker mesuré à 0 : aucune généralisation.
-- [x] Étude séparée d'embeddings locaux autorisée par ADR-017, sans intégration automatique.
+- [x] Étude séparée d'embeddings locaux autorisée par BE-0017, sans intégration automatique.
 
 Validation locale historique V2.7 :
 
@@ -251,8 +251,8 @@ Validation locale historique V2.7 :
 - Recherche hybride historique : OK sur le catalogue de spike.
 - Résultats retournés : 10.
 - Ancienne stratégie : `lexical-semantic-hybrid`.
-- Statut archivé dans [`status-v2-7.md`](status-v2-7.md).
-- Validation archivée dans [`validation-v2-7-local-success-2026-07-05.md`](validation-v2-7-local-success-2026-07-05.md).
+- Statut archivé dans [`status-v2-7.md`](../validation/status-v2-7.md).
+- Validation archivée dans [`validation-v2-7-local-success-2026-07-05.md`](../validation/validation-v2-7-local-success-2026-07-05.md).
 
 ### V2.8 à V2.15 — Hardening post-audit
 
@@ -291,7 +291,7 @@ Validation locale historique V2.7 :
 - [x] Snippets disponibles.
 - [x] Reranking lexical local disponible comme expérience mesurée.
 - [x] Benchmark représentatif exécuté : 10 sources, 100 documents, 10 000 sections, 50 requêtes.
-- [x] Décision V2.13 documentée dans ADR-017.
+- [x] Décision V2.13 documentée dans BE-0017.
 
 ### AC-V2-03 : Synchronisation manuelle validée
 
@@ -319,7 +319,7 @@ Validation locale historique V2.7 :
 - [x] Recette de spike IntelliJ/Copilot préparée.
 - [x] Validation locale du head courant de la PR #8 : Gate D PASS SHA 912df9f (2026-08-04).
 - [x] Spike IntelliJ/Copilot : PASS AVEC RÉSERVE — recette manuelle fournie dans
-      `docs/planning/validation-v2-14-client-contracts.md`.
+      `docs/project/validation/validation-v2-14-client-contracts.md`.
 
 ### AC-V2-05 : Séparation V1/V2 respectée
 
@@ -365,7 +365,7 @@ Validation locale historique V2.7 :
 - [x] Installation/upgrade/rollback/désinstallation `INSTALLATION_LIFECYCLE_VALID`.
 - [x] Audits npm complet et production : 0 vulnérabilité.
 - [x] Preuve finale archivée dans
-      [`validation-v2-12-security-operations-2026-07-29.md`](validation-v2-12-security-operations-2026-07-29.md).
+      [`validation-v2-12-security-operations-2026-07-29.md`](../validation/validation-v2-12-security-operations-2026-07-29.md).
 
 ### AC-V2-09 : Qualité de recherche V2.13 validée
 
@@ -376,7 +376,7 @@ Validation locale historique V2.7 :
 - [x] Audits npm complet et production : 0 vulnérabilité.
 - [x] Merge #24 sous garde exact-head vérifié tree-equivalent.
 - [x] Preuve finale archivée dans
-      [`validation-v2-13-search-quality-2026-07-29.md`](validation-v2-13-search-quality-2026-07-29.md).
+      [`validation-v2-13-search-quality-2026-07-29.md`](../validation/validation-v2-13-search-quality-2026-07-29.md).
 
 ## Ordre de réalisation recommandé
 
@@ -433,22 +433,22 @@ La V2 sera considérée opérationnelle lorsque :
 
 ## Références
 
-- [ADR-010 — Préparer la V2 avec SQLite FTS5](../adr/ADR-010-v2-sqlite-fts5.md)
-- [ADR-011 — Figer la frontière V1/V2](../adr/ADR-011-v1-v2-boundary.md)
-- [ADR-012 — Planifier la migration SDK MCP v2](../adr/ADR-012-migration-sdk-mcp-v2.md)
-- [ADR-013 — Conserver le SDK MCP V1 au démarrage V2](../adr/ADR-013-sdk-mcp-v2-start-decision.md)
-- [ADR-014 — Isoler le catalogue V2 dans catalog.db](../adr/ADR-014-catalog-db-isolation.md)
-- [ADR-015 — Utiliser FTS5 contentless-delete](../adr/ADR-015-fts5-contentless-delete.md)
-- [ADR-016 — Exposer la V2 avec outil et resources MCP](../adr/ADR-016-mcp-v2-tools-resources.md)
-- [ADR-017 — Choisir la stratégie de recherche V2](../adr/ADR-017-search-quality-strategy-v2.md)
-- [Schéma catalogue V2](../reference/catalog-schema-v2.md)
-- [Synchronisation catalogue V2](../reference/catalog-sync-v2.md)
-- [Exploitation catalogue V2.12](../reference/catalog-operations-v2.md)
-- [Recherche documentaire V2.13 — FTS5 et reranking lexical](../reference/catalog-semantic-search-v2.md)
-- [Spike IntelliJ/Copilot — MCP V2 documentaire](spike-intellij-copilot-mcp-v2.md)
-- [Benchmark V2](benchmark-v2.md)
-- [Validation V2.13](validation-v2-13-search-quality-2026-07-29.md)
-- [Statut V2.6](status-v2-6.md)
-- [Validation locale V2.6](validation-v2-6-local-success-2026-07-05.md)
-- [Statut V2.7](status-v2-7.md)
-- [Validation locale V2.7](validation-v2-7-local-success-2026-07-05.md)
+- [DATA-0010 — Préparer la V2 avec SQLite FTS5](../../architecture/adr/DATA-0010-v2-sqlite-fts5.md)
+- [ARCH-0011 — Figer la frontière V1/V2](../../architecture/adr/ARCH-0011-v1-v2-boundary.md)
+- [ADR-012 — Planifier la migration SDK MCP v2](../history/adr/0012-migration-sdk-mcp-v2.md)
+- [GEN-0013 — Conserver le SDK MCP V1 au démarrage V2](../../architecture/adr/GEN-0013-sdk-mcp-v2-start-decision.md)
+- [DATA-0014 — Isoler le catalogue V2 dans catalog.db](../../architecture/adr/DATA-0014-catalog-db-isolation.md)
+- [DATA-0015 — Utiliser FTS5 contentless-delete](../../architecture/adr/DATA-0015-fts5-contentless-delete.md)
+- [ARCH-0016 — Exposer la V2 avec outil et resources MCP](../../architecture/adr/ARCH-0016-mcp-v2-tools-resources.md)
+- [BE-0017 — Choisir la stratégie de recherche V2](../../architecture/adr/BE-0017-search-quality-strategy-v2.md)
+- [Schéma catalogue V2](../../developer/reference/catalog-schema-v2.md)
+- [Synchronisation catalogue V2](../../developer/reference/catalog-sync-v2.md)
+- [Exploitation catalogue V2.12](../../user/catalog-operations-v2.md)
+- [Recherche documentaire V2.13 — FTS5 et reranking lexical](../../developer/reference/catalog-semantic-search-v2.md)
+- [Spike IntelliJ/Copilot — MCP V2 documentaire](../research/spike-intellij-copilot-mcp-v2.md)
+- [Benchmark V2](../research/benchmark-v2.md)
+- [Validation V2.13](../validation/validation-v2-13-search-quality-2026-07-29.md)
+- [Statut V2.6](../validation/status-v2-6.md)
+- [Validation locale V2.6](../validation/validation-v2-6-local-success-2026-07-05.md)
+- [Statut V2.7](../validation/status-v2-7.md)
+- [Validation locale V2.7](../validation/validation-v2-7-local-success-2026-07-05.md)

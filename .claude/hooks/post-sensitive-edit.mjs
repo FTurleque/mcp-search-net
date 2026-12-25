@@ -16,8 +16,8 @@ const reminders = [
   ],
   [/^package(?:-lock)?\.json$/u, 'Vérifier la cohérence du lockfile et les audits npm.'],
   [
-    /^(?:AGENTS\.md|CLAUDE\.md|docs\/reference\/tools\.md)$/u,
-    'Répercuter tout changement de contrat dans AGENTS.md, CLAUDE.md et docs/reference/tools.md, puis `npm run docs:check`.',
+    /^(?:AGENTS\.md|CLAUDE\.md|docs\/developer\/reference\/tools\.md)$/u,
+    'Répercuter tout changement de contrat dans AGENTS.md, CLAUDE.md et docs/developer/reference/tools.md, puis `npm run docs:check`.',
   ],
 ];
 

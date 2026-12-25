@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 
 const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
-const roadmap = readFileSync('docs/planning/roadmap-v1-operationnelle.md', 'utf8');
+const roadmap = readFileSync('docs/project/governance/roadmap-v1-operationnelle.md', 'utf8');
 const git = spawnSync('git', ['status', '--short', '--branch'], {
   encoding: 'utf8',
   shell: false,

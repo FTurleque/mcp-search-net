@@ -46,7 +46,7 @@ latences p50/p95, RSS du runner et taille SQLite. Sur 10 000 sections, la resour
 non bornée : réduction de 99,67 %.
 
 Preuve :
-[`benchmark-mcp-response-size-2026-07-29.json`](benchmark-results/benchmark-mcp-response-size-2026-07-29.json).
+[`benchmark-mcp-response-size-2026-07-29.json`](../research/benchmark-results/benchmark-mcp-response-size-2026-07-29.json).
 
 ## Critères d'acceptation
 

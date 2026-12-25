@@ -18,8 +18,8 @@ Tu implementes des fonctionnalités end-to-end dans `mcp-search-net` en respecta
 
 1. Inspecte `git status --short` — conserve toutes modifications staged ou non liées.
 2. Applique `CLAUDE.md` et le skill `maintain-mcp-search-net`, déjà chargés ; lis les règles `.claude/rules/` d'architecture et de sécurité pertinentes.
-3. Lis le roadmap `docs/planning/roadmap-v1-operationnelle.md` pour vérifier que la fonctionnalité est dans le périmètre autorisé.
-4. Lis la documentation de référence concernée : `docs/reference/tools.md`, `docs/reference/architecture.md`.
+3. Lis le roadmap `docs/project/governance/roadmap-v1-operationnelle.md` pour vérifier que la fonctionnalité est dans le périmètre autorisé.
+4. Lis la documentation de référence concernée : `docs/developer/reference/tools.md`, `docs/architecture/overview.md`.
 
 ## Conception de la fonctionnalité
 
@@ -68,11 +68,11 @@ Avant de coder, analyse les vecteurs d'attaque de la nouvelle fonctionnalité :
 5. **Schéma MCP** — mise à jour de `presentation/mcp/` : schéma Zod, handler fin, fallback texte compact
 6. **Bootstrap** — câblage dans `src/bootstrap/container.ts`
 7. **Tests** — unitaires domain/application, intégration infrastructure, présentation
-8. **Documentation** — `docs/reference/tools.md`, `docs/reference/configuration.md` si champs nouveaux, roadmap si phase complétée
+8. **Documentation** — `docs/developer/reference/tools.md`, `docs/user/configuration.md` si champs nouveaux, roadmap si phase complétée
 
 ### Contraintes V1 non négociables
 
-- Les six outils documentés dans `docs/reference/tools.md` forment le contrat public (`list_search_history` en opt-in) — aucun ajout sans autorisation roadmap
+- Les six outils documentés dans `docs/developer/reference/tools.md` forment le contrat public (`list_search_history` en opt-in) — aucun ajout sans autorisation roadmap
 - `search_web` découvre des URLs, ne télécharge jamais les pages résultats
 - `fetch_url` lit une URL publique connue — ne suit pas de liens, ne remplit pas de formulaires, n'accepte pas de JavaScript/cookies/proxies/fichiers côté appelant
 - SQLite reste un cache, pas un index permanent

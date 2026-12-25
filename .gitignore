@@ -16,3 +16,10 @@ innosetup*.exe
 .claude/settings.local.json
 /.claude/worktrees/
 /.claude/scheduled_tasks.lock
+
+# Archgate : fichiers générés par `archgate check`.
+.archgate/rules.d.ts
+docs/architecture/rules.d.ts
+
+# Rapports locaux du superviseur de code.
+docs/project/rapport-supervisor/

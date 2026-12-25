@@ -50,7 +50,7 @@ passent `healthy`, et le serveur MCP émet `server_started` puis
 
 Cette preuve reste attachée au checkout testé le 29 juin. Elle ne qualifie pas le candidat `1.1.0`
 courant, qui doit être revalidé avec les versions IntelliJ/Copilot et le SHA exact consignés. Voir
-l'[état courant du produit et des gates](../status/current-state.md).
+l'[état courant du produit et des gates](../project/governance/current-state.md).
 
 La configuration de lancement serveur est utile pour observer le démarrage, mais
 la console Run d’IntelliJ n’est pas un client MCP. Pour un usage réel, GitHub
@@ -161,7 +161,7 @@ search_docs -> sélectionner 1 à 3 résultats -> read_doc_section
 `list_docs` sert à parcourir les métadonnées ; il ne remplace pas `search_docs` pour rechercher du
 contenu. `search_web` et `fetch_url` restent réservés au Web frais ou absent du catalogue.
 
-Suivre la recette dédiée : [Spike IntelliJ/Copilot — MCP V2 documentaire](../planning/spike-intellij-copilot-mcp-v2.md).
+Suivre la recette dédiée : [Spike IntelliJ/Copilot — MCP V2 documentaire](../project/research/spike-intellij-copilot-mcp-v2.md).
 
 La validation V2 attend au minimum :
 

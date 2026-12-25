@@ -4,7 +4,7 @@
 
 - **Phase historique d'introduction** : V2.12 — exploitation locale durcie.
 - **État courant** : commandes présentes dans le candidat `1.1.0`, dont le verdict de livraison
-  reste celui de [`docs/status/current-state.md`](../status/current-state.md).
+  reste celui de [`docs/project/governance/current-state.md`](../project/governance/current-state.md).
 - **Portée** : santé, snapshot, restauration documentée et maintenance planifiable.
 - **Commandes** : `catalog health`, `catalog backup` et `npm run catalog:maintain`.
 - **MCP** : aucune opération mutable de maintenance n'est exposée au LLM.

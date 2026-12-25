@@ -28,7 +28,13 @@ activée via les secrets de certificat configurés dans GitHub Actions, une sign
 horodatée est exigée avant publication ; une publication volontaire sans Authenticode reste
 supportée mais n'offre pas la même preuve d'identité d'éditeur qu'un setup signé. L’état courant
 autoritatif est décrit dans
-[`docs/status/current-state.md`](docs/status/current-state.md).
+[`docs/project/governance/current-state.md`](docs/project/governance/current-state.md).
+
+## Documentation
+
+[`docs/README.md`](docs/README.md) oriente selon le besoin : [utiliser](docs/user/README.md),
+[développer](docs/developer/README.md), [comprendre l'architecture](docs/architecture/README.md),
+[suivre le projet](docs/project/README.md).
 
 ## Architecture
 
@@ -179,7 +185,7 @@ Exécution Node locale, après `npm run build` :
 Les resources catalogue sont un canal read-only complémentaire ; leur affichage et leur exploitation
 directe dépendent du client MCP. Le workflow portable recommandé reste `search_docs`, sélection de
 1 à 3 résultats, puis `read_doc_section`. Voir le
-[guide IntelliJ détaillé](docs/getting-started/intellij-copilot.md).
+[guide IntelliJ détaillé](docs/user/intellij-copilot.md).
 
 ## Configuration
 

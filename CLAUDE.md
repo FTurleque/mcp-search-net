@@ -15,14 +15,14 @@ Maintenir un serveur MCP TypeScript local, en lecture seule, pour les clients MC
 - Pour les modifications : définir des critères d'acceptation, implémenter la solution cohérente la plus petite, ajouter des tests de régression et valider proportionnellement.
 - Ne jamais exécuter de commandes Git/filesystem destructives, publier, pousser, créer des releases, modifier des ressources cloud ou contacter des personnes sans autorisation explicite.
 - Ne pas installer silencieusement des dépendances ni démarrer/arrêter des services quand une alternative en lecture seule suffit.
-- **Règle anti-dérive** : `AGENTS.md`, ce fichier et `docs/reference/tools.md` sont des sources de vérité redondantes pour l'inventaire des outils/resources publics et le tableau des boundaries de couches. Toute modification de la liste d'outils, des resources, des codes d'erreur, des règles d'import par couche, ou des plages IP bloquées doit être appliquée aux trois emplacements dans le même changement, validée par `npm run docs:check` qui vérifie automatiquement cette cohérence croisée. Ne jamais modifier un seul de ces fichiers isolément.
+- **Règle anti-dérive** : `AGENTS.md`, ce fichier et `docs/developer/reference/tools.md` sont des sources de vérité redondantes pour l'inventaire des outils/resources publics et le tableau des boundaries de couches. Toute modification de la liste d'outils, des resources, des codes d'erreur, des règles d'import par couche, ou des plages IP bloquées doit être appliquée aux trois emplacements dans le même changement, validée par `npm run docs:check` qui vérifie automatiquement cette cohérence croisée. Ne jamais modifier un seul de ces fichiers isolément.
 
 ## Configuration Claude Code
 
 - `.claude/rules/` : contraintes chargées selon les fichiers touchés (architecture, tests, sécurité, documentation, déploiement).
 - `.claude/skills/` : `/fix-bug`, `/add-feature`, `/continue-roadmap`, `/audit-project`, `/security-audit`, `/dependency-review`, `/release-readiness` ; `maintain-mcp-search-net` porte le workflow commun.
 - `.claude/agents/` : agents spécialisés. `.claude/hooks/` : garde-fous branchés dans `.claude/settings.json`.
-- Après toute modification de `.claude/`, exécuter `npm run check:claude`. Guide : `docs/development/claude-code-toolkit.md`.
+- Après toute modification de `.claude/`, exécuter `npm run check:claude`. Guide : `docs/developer/claude-code-toolkit.md`.
 
 ## Architecture hexagonale
 
@@ -127,8 +127,11 @@ docker compose config --quiet
 
 ## Documentation
 
-- Maintenir `docs/reference` aligné avec les contrats publics et la configuration.
-- Mettre le dépannage opérationnel dans `docs/operations`, le guide contributeur dans `docs/development`, les preuves et roadmaps dans `docs/planning`.
+- `docs/README.md` oriente le lecteur ; `.claude/rules/documentation.md` dit où ranger une page : `docs/user/`, `docs/developer/`, `docs/architecture/` ou `docs/project/`.
+- Maintenir `docs/developer/reference/` et `docs/user/configuration.md` alignés avec les contrats publics et la configuration.
+- Décisions d'architecture : `docs/architecture/adr/`, au format Archgate. Lire les ADR applicables avant de modifier le code (`archgate review-context`), puis lancer `archgate check`. Un ADR accepté se remplace, il ne se réécrit pas.
+- Architecture : tenir `docs/architecture/arc42/` à jour dans le même changement (`.claude/rules/arc42-architecture.md`).
+- Changement de comportement, de contrat ou de schéma : le spécifier avec OpenSpec (`openspec/config.yaml`, `docs/developer/openspec.md`).
 - Rédiger en français clair et direct.
 - Marquer les items de roadmap comme terminés uniquement après que leur condition de sortie est démontrée.
 

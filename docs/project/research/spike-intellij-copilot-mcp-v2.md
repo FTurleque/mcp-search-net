@@ -5,7 +5,7 @@
 - **Nature** : recette de qualification client, préparée historiquement le 2026-07-05.
 - **Candidat courant** : `1.1.0`, non publié et non qualifié pour la production.
 - **État** : recette à rejouer sur le SHA final depuis IntelliJ IDEA + GitHub Copilot ; Codex Desktop peut servir de client complémentaire.
-- **Source d'autorité courante** : [état technique du checkout](../status/current-state.md).
+- **Source d'autorité courante** : [état technique du checkout](../governance/current-state.md).
 - **Portée de la preuve** : une exécution locale de ce spike ne prouve ni GitHub Actions ni un autre SHA. La CI reste un gate séparé à exécuter sur le candidat exact.
 
 La branche `feat/v2-catalog-storage` et la PR draft #8 appartenaient au contexte de préparation du

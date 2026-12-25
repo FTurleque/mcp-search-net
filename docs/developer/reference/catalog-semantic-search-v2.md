@@ -87,7 +87,7 @@ Le protocole versionné utilise :
 Rapport :
 
 ```text
-docs/planning/benchmark-results/benchmark-v2-search-quality-2026-07-29.json
+docs/project/research/benchmark-results/benchmark-v2-search-quality-2026-07-29.json
 ```
 
 SHA benchmarké :
@@ -154,7 +154,7 @@ Résultats déterminants :
 - Multi-document Recall@10 : `0` → `0.4167` ;
 - p95 embeddings : `2.756 ms` ; fusion RRF : `28.216 ms`.
 
-La décision ADR-018 est :
+La décision BE-0018 est :
 
 ```text
 recommendation: prototype-local-vector-index

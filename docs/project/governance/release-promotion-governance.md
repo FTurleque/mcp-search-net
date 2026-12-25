@@ -36,4 +36,4 @@ Une fusion ne vaut pas autorisation de publication. La CI `push/master` du SHA f
 avant `Publish Windows Release` en `validate_only=true`. La publication réelle
 (`validate_only=false`) exige en plus la certification native 3/3 de ce SHA et une autorisation
 explicite. Le flux complet est décrit dans la
-[certification des clients](client-certification-current.md).
+[certification des clients](../validation/client-certification-current.md).

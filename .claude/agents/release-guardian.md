@@ -46,7 +46,7 @@ npm run check           # lint + typecheck + build + tests déterministes
 
 ### 3. Contrats MCP publics
 
-Vérifie que `docs/reference/tools.md` correspond exactement au code :
+Vérifie que `docs/developer/reference/tools.md` correspond exactement au code :
 
 - Schémas `search_web` et `fetch_url` — paramètres, types, optionnalité
 - Codes d'erreur stables — liste exhaustive dans la doc
@@ -65,15 +65,15 @@ Vérifie sans exécuter de connexions réseau :
 
 ### 5. Documentation
 
-- `docs/reference/tools.md` — contrats outils actuels
-- `docs/reference/configuration.md` — tous les champs de `config/application.yml`
-- `docs/reference/architecture.md` — couches et boundaries à jour
-- `docs/reference/security.md` — limitations de sécurité connues documentées
+- `docs/developer/reference/tools.md` — contrats outils actuels
+- `docs/user/configuration.md` — tous les champs de `config/application.yml`
+- `docs/architecture/overview.md` — couches et boundaries à jour
+- `docs/developer/reference/security.md` — limitations de sécurité connues documentées
 - `docs/README.md` — liens valides vers toutes les pages utilisateur
 
 ### 6. Roadmap et critères d'acceptation
 
-- Chaque item roadmap marqué ✓ a une preuve dans `docs/planning/validation-*.md`
+- Chaque item roadmap marqué ✓ a une preuve dans `docs/project/validation/validation-*.md`
 - Les critères AC-01 à AC-15 sont listés avec statut et preuve ou blocan explicite
 - Aucun item marqué terminé sans condition de sortie démontrée
 
@@ -101,7 +101,7 @@ Vérifie sans exécuter de connexions réseau :
 
 - [ ] Tests live E2E non exécutés (à noter dans le rapport comme non-vérifiés)
 - [ ] Certification native Claude Code, Claude Desktop et Codex non vérifiable automatiquement
-- [ ] Limitations de sécurité connues non documentées dans `docs/reference/security.md`
+- [ ] Limitations de sécurité connues non documentées dans `docs/developer/reference/security.md`
 
 ## Comportements bloqués
 
