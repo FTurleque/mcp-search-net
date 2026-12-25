@@ -6,8 +6,8 @@ const workflowPath = '.github/workflows/dependency-audit.yml';
 const dependencyAuditWorkflow = readFileSync(workflowPath, 'utf8');
 
 describe('scheduled dependency audit coverage', () => {
-  it('audits both the release and integration branches on every scheduled run', () => {
-    const expectedRefs = ['        ref:', '          - master', '          - develop'].join('\n');
+  it('audits the release branch on every scheduled run', () => {
+    const expectedRefs = ['        ref:', '          - master', '    steps:'].join('\n');
 
     expect(dependencyAuditWorkflow).toContain('fail-fast: false');
     expect(dependencyAuditWorkflow).toContain(expectedRefs);

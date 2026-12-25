@@ -19,3 +19,5 @@ benchmarks/v2-search-quality/*.json
 
 # Claude Code user-local settings must never affect repository checks.
 .claude/settings.local.json
+.claude/worktrees
+.claude/agent-memory

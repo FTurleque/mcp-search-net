@@ -36,7 +36,7 @@ synchronisation contrôlée et resources MCP read-only. Cette version V2 n'est p
 
 - [Guide de développement](development/guide.md)
 - [Tests](development/testing.md)
-- [Boîte à outils IA Copilot](development/copilot-ai-toolkit.md)
+- [Configuration Claude Code du dépôt](development/claude-code-toolkit.md)
 - [Hooks Git locaux](development/local-git-hooks.md)
 
 ## Planification

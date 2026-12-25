@@ -10,7 +10,7 @@ ici : GitHub reste l’autorité pour savoir si un candidat est ouvert, mergé o
 
 - Version SemVer : `1.1.6`.
 - Branche de release et source de vérité publiée : `master`.
-- Branche d’intégration courante : `develop`.
+- Branche d’intégration : `master`, alimentée par des PR issues de branches courtes.
 - Intégration V2 : PR #8 mergée.
 - Qualification datée du 17 août 2026 : la PR #108 a été mergée dans `develop` au SHA
   `afcd6fea58979f9e9aa6504e80b56995dd240441`, tree
