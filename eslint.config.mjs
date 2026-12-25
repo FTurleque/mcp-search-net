@@ -10,6 +10,7 @@ export default tseslint.config(
       'coverage/**',
       'node_modules/**',
       '.data/**',
+      '.claude/worktrees/**',
       'eslint.config.mjs',
     ],
   },
@@ -40,7 +41,7 @@ export default tseslint.config(
   },
   {
     ...tseslint.configs.disableTypeChecked,
-    files: ['scripts/**/*.mjs', '.github/**/*.mjs'],
+    files: ['scripts/**/*.mjs', '.claude/**/*.mjs'],
   },
   {
     files: ['tests/**/*.ts'],

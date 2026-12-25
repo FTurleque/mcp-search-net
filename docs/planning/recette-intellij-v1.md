@@ -7,7 +7,7 @@ Copilot connecté ; les tests STDIO automatisés ne remplacent pas cette preuve 
 
 - Node.js 24 actif et `npm run build` réussi ;
 - SearXNG et Crawl4AI sains ;
-- configuration MCP installée selon `docs/getting-started/intellij-copilot.md` ;
+- configuration MCP installée selon `docs/getting-started/clients-mcp.md` ;
 - fenêtre IntelliJ redémarrée après modification de la configuration MCP.
 
 ## Dépannage : `better_sqlite3.node` verrouillé sous Windows

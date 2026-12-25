@@ -6,7 +6,7 @@ const currentStatePath = resolve(import.meta.dirname, '..', 'docs/status/current
 const projectMapPath = resolve(
   import.meta.dirname,
   '..',
-  '.github/skills/maintain-mcp-search-net/references/project-map.md',
+  '.claude/skills/maintain-mcp-search-net/references/project-map.md',
 );
 const currentState = readFileSync(currentStatePath, 'utf8');
 const projectMap = readFileSync(projectMapPath, 'utf8');

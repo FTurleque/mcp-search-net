@@ -4,7 +4,7 @@
 
 Recherche des pages via SearXNG. Le serveur suréchantillonne les résultats, favorise les sources du registre officiel, limite les extraits et conserve URL, domaine, statut, score, moteur et métadonnées.
 
-Exemples de demandes à Copilot :
+Exemples de demandes :
 
 - « Recherche la documentation officielle TypeScript sur `satisfies`. »
 - « Trouve cinq sources récentes sur les transports MCP. »
@@ -27,9 +27,9 @@ Le serveur refuse notamment les hôtes locaux, adresses privées, identifiants d
 
 ## `search_docs`
 
-Recherche dans le catalogue documentaire local déjà ingéré. C'est l'outil à privilégier dans Copilot quand l'information est déjà dans la documentation indexée du projet.
+Recherche dans le catalogue documentaire local déjà ingéré. C'est l'outil à privilégier quand l'information est déjà dans la documentation indexée du projet.
 
-Exemples de demandes à Copilot :
+Exemples de demandes :
 
 - « Utilise `search_docs` pour chercher `resources MCP V2` dans la documentation locale. »
 - « Cherche dans le catalogue local les sections qui expliquent `catalog sync`. »
@@ -41,7 +41,7 @@ Bonnes pratiques pour économiser le contexte :
 2. Limiter `maxResults` à 3 ou 5 pour une question normale.
 3. Ajouter `sourceKey` quand la source documentaire est connue.
 4. Demander une réponse basée sur les titres, URLs et snippets retournés.
-5. Ne pas demander à Copilot de lire toutes les resources du catalogue.
+5. Ne pas demander à l'agent de lire toutes les resources du catalogue.
 
 `search_docs` retourne une réponse compacte : titre, URL, section pertinente, snippet et score. Il ne renvoie pas le contenu complet des sections.
 
@@ -67,7 +67,7 @@ des premières pages de 20 éléments ; les templates `.../page/{offset}` permet
 Elles servent surtout à l'inspection, au debug et aux clients MCP qui savent les parcourir
 proprement.
 
-Pour économiser les tokens Copilot, éviter les demandes du type :
+Pour économiser les tokens, éviter les demandes du type :
 
 ```text
 Lis toutes les sections du catalogue.
@@ -81,4 +81,4 @@ Utilise search_docs avec maxResults 3 pour trouver les sections pertinentes.
 
 ## Disponibilité
 
-Le serveur MCP est lancé à la demande par Copilot. Les conteneurs Docker doivent déjà tourner pour les outils Web V1. Le cache SQLite est local au profil Windows et peut être supprimé sans perte fonctionnelle lorsque le MCP est arrêté. Le catalogue V2 est distinct du cache et doit être conservé.
+Le serveur MCP est lancé à la demande par le client MCP. Les conteneurs Docker doivent déjà tourner pour les outils Web V1. Le cache SQLite est local au profil Windows et peut être supprimé sans perte fonctionnelle lorsque le MCP est arrêté. Le catalogue V2 est distinct du cache et doit être conservé.

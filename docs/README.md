@@ -1,16 +1,15 @@
 # Documentation mcp-search-net
 
-`mcp-search-net` est un serveur MCP Web local pour GitHub Copilot dans IntelliJ IDEA. Le candidat
-`1.1.0` conserve les outils V1 `search_web` et `fetch_url` et ajoute les outils read-only
-`search_docs`, `list_docs` et `read_doc_section`, soit exactement cinq outils, avec catalogue local,
-synchronisation contrôlée et resources MCP read-only. Cette version V2 n'est pas encore publiée.
+`mcp-search-net` est un serveur MCP local, en lecture seule, pour Claude Code, Claude Desktop et
+Codex. Il expose les outils Web `search_web` et `fetch_url`, les outils catalogue `search_docs`,
+`list_docs` et `read_doc_section`, des resources MCP et l'outil opt-in `list_search_history`.
 
 État autoritatif : [état courant du produit et des gates](status/current-state.md).
 
 ## Démarrage
 
 1. [Installer sous Windows](getting-started/installation-windows.md)
-2. [Configurer IntelliJ IDEA et GitHub Copilot](getting-started/intellij-copilot.md)
+2. [Configurer un client MCP](getting-started/clients-mcp.md)
 3. [Utiliser les outils MCP](getting-started/usage.md)
 
 ## Référence technique
@@ -36,7 +35,8 @@ synchronisation contrôlée et resources MCP read-only. Cette version V2 n'est p
 
 - [Guide de développement](development/guide.md)
 - [Tests](development/testing.md)
-- [Boîte à outils IA Copilot](development/copilot-ai-toolkit.md)
+- [Configuration Claude Code du dépôt](development/claude-code-toolkit.md)
+- [Lanceurs IntelliJ IDEA](getting-started/intellij-launchers.md)
 - [Hooks Git locaux](development/local-git-hooks.md)
 
 ## Planification

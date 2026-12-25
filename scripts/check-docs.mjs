@@ -18,6 +18,7 @@ const markdownFiles = [
   'CLAUDE.md',
   ...walkMarkdown('docs'),
   ...walkMarkdown('.github'),
+  ...['agents', 'rules', 'skills'].flatMap((name) => walkMarkdown(`.claude/${name}`)),
 ];
 
 for (const file of markdownFiles) validateMarkdownLinks(file);
@@ -139,7 +140,6 @@ function validatePublicContractInventory() {
   const readme = readText('README.md');
   const agentsGuide = readText('AGENTS.md');
   const claudeGuide = readText('CLAUDE.md');
-  const copilotInstructions = readText('.github/copilot-instructions.md');
   const tools = [
     ['search_web', webTools],
     ['fetch_url', webTools],
@@ -158,14 +158,12 @@ function validatePublicContractInventory() {
     'history.exposeTool: true',
     'docs/reference/tools.md: caractère opt-in de list_search_history absent',
   );
-  // Anti-drift guard: the agent-facing instruction files (AGENTS.md, CLAUDE.md,
-  // .github/copilot-instructions.md) are redundant sources of truth for the public tool
-  // inventory. A tool present in the code/docs contract but missing from any of these files is a
-  // documented drift and must fail the build — see copilot-instructions.md#working-contract.
+  // Anti-drift guard: the agent-facing instruction files (AGENTS.md, CLAUDE.md)
+  // are redundant sources of truth for the public tool inventory. A tool present in the code/docs contract but missing from any of these files is a
+  // documented drift and must fail the build — see CLAUDE.md, « Contrat de travail ».
   const agentInstructionDocs = [
     ['AGENTS.md', agentsGuide],
     ['CLAUDE.md', claudeGuide],
-    ['.github/copilot-instructions.md', copilotInstructions],
   ];
   for (const [tool, implementation] of tools) {
     requireText(implementation, `'${tool}'`, `outil absent du serveur: ${tool}`);
@@ -331,8 +329,8 @@ function validatePostMergeTruth() {
   );
   requireText(
     currentState,
-    'Branche d’intégration courante : `develop`',
-    `${currentStatePath}: branche d’intégration develop absente`,
+    'Branche d’intégration : `master`',
+    `${currentStatePath}: branche d’intégration master absente`,
   );
   requireText(
     readme,
@@ -583,11 +581,11 @@ function validateAgentInstructionConsistency() {
   // Anti-drift guard: AGENTS.md and CLAUDE.md maintain a duplicated hexagonal layer-import table
   // and a duplicated blocked-IP-range summary. Both are redundant by design (different assistants
   // read different files), so any edit to one without the other is a silent drift that this check
-  // must catch — see copilot-instructions.md#working-contract.
+  // must catch — see CLAUDE.md, « Contrat de travail ».
   const agentsGuide = readText('AGENTS.md');
   const claudeGuide = readText('CLAUDE.md');
-  const securitySensitive = readText('.github/instructions/security-sensitive.instructions.md');
-  const securityAuditorAgent = readText('.github/agents/security-auditor.agent.md');
+  const securitySensitive = readText('.claude/rules/security-sensitive.md');
+  const securityAuditorAgent = readText('.claude/agents/security-auditor.md');
 
   const layerBoundaryVerification =
     'grep -r "from.*infrastructure" src/domain/` doit retourner vide.';
@@ -615,8 +613,8 @@ function validateAgentInstructionConsistency() {
   ];
   const ipRangeDocs = [
     ['CLAUDE.md', claudeGuide],
-    ['.github/instructions/security-sensitive.instructions.md', securitySensitive],
-    ['.github/agents/security-auditor.agent.md', securityAuditorAgent],
+    ['.claude/rules/security-sensitive.md', securitySensitive],
+    ['.claude/agents/security-auditor.md', securityAuditorAgent],
   ];
   for (const range of canonicalBlockedRanges) {
     for (const [file, text] of ipRangeDocs) {

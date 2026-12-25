@@ -205,9 +205,9 @@ utilisable sans cette preuve pour construire et inspecter un candidat, mais aucu
 
 ### Flux de release complet (rappel)
 
-1. développement/corrections sur `develop` ;
-2. CI `develop` verte ;
-3. promotion vers `master` ;
+1. développement/corrections sur une branche courte ;
+2. CI de la PR vers `master` verte ;
+3. fusion dans `master` ;
 4. CI push/`master` verte sur le SHA exact `R` ;
 5. `Publish Windows Release` avec `validate_only=true` (build/inspection uniquement, aucune
    certification native requise) ;
@@ -224,7 +224,7 @@ utilisable sans cette preuve pour construire et inspecter un candidat, mais aucu
     désactivée par défaut) est activée pour ce candidat, elle doit en plus être PASS (identité de
     certificat épinglée) — une publication volontaire sans Authenticode reste supportée.
 
-**Ne jamais certifier `develop`. Ne jamais certifier un SHA intermédiaire. Ne jamais lancer les
+**Ne jamais certifier une branche de travail. Ne jamais certifier un SHA intermédiaire. Ne jamais lancer les
 observations clientes avant que le SHA final de `master` soit figé.** Une certification produite
 pour un SHA qui n'est plus le HEAD final de `master` ne peut pas servir de preuve pour la
 publication suivante ; elle reste un historique valide de ce qui a été observé, mais une nouvelle

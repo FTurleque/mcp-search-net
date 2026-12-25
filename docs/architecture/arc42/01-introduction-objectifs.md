@@ -6,7 +6,7 @@
 
 ## 1.1 Résumé du système
 
-`mcp-search-net` est un **serveur MCP local, en lecture seule**, conçu pour être lancé comme processus enfant par un assistant de codage IA (GitHub Copilot dans IntelliJ IDEA, Claude Code, Codex Desktop, Copilot CLI). Il expose cinq outils MCP via le protocole JSON-RPC sur `stdin`/`stdout` (transport STDIO) :
+`mcp-search-net` est un **serveur MCP local, en lecture seule**, conçu pour être lancé comme processus enfant par un assistant de codage IA (Claude Code, Claude Desktop, Codex). Il expose cinq outils MCP via le protocole JSON-RPC sur `stdin`/`stdout` (transport STDIO) :
 
 | Outil              | Périmètre                                      | Source                     |
 | ------------------ | ---------------------------------------------- | -------------------------- |
@@ -33,13 +33,13 @@ Le serveur n'embarque **aucun LLM** et ne requiert **aucune API commerciale**. T
 
 ## 1.3 Parties prenantes
 
-| Partie prenante                        | Intérêt                                           | Attente principale                                           |
-| -------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------ |
-| **Développeur** (utilisateur final)    | Disposer d'un serveur MCP fiable dans son IDE     | Résultats pertinents, pas de fuite de données locales        |
-| **Agent LLM** (Copilot, Claude, Codex) | Appeler les outils MCP pour enrichir son contexte | Réponses structurées, codes d'erreur stables, latence faible |
-| **Auteur** (Fabrice Turleque)          | Maintenir et faire évoluer le serveur             | Architecture testable, dette technique contrôlée             |
-| **CI/CD**                              | Vérifier la non-régression à chaque commit        | Suite de tests complète, `npm run check` en vert             |
-| **Opérateur Docker**                   | Déployer les fournisseurs dans un réseau isolé    | Images figées par digest, moindre privilège                  |
+| Partie prenante                     | Intérêt                                           | Attente principale                                           |
+| ----------------------------------- | ------------------------------------------------- | ------------------------------------------------------------ |
+| **Développeur** (utilisateur final) | Disposer d'un serveur MCP fiable dans son IDE     | Résultats pertinents, pas de fuite de données locales        |
+| **Agent LLM** (Claude, Codex)       | Appeler les outils MCP pour enrichir son contexte | Réponses structurées, codes d'erreur stables, latence faible |
+| **Auteur** (Fabrice Turleque)       | Maintenir et faire évoluer le serveur             | Architecture testable, dette technique contrôlée             |
+| **CI/CD**                           | Vérifier la non-régression à chaque commit        | Suite de tests complète, `npm run check` en vert             |
+| **Opérateur Docker**                | Déployer les fournisseurs dans un réseau isolé    | Images figées par digest, moindre privilège                  |
 
 ---
 
