@@ -45,7 +45,7 @@ déclenche pas de stale fallback. Pour `search_docs`, le provider est `catalog` 
 applicatif V1 est désactivé. Pour `list_search_history`, lorsqu'il est exposé, le provider est
 `history` et `cacheStatus` vaut toujours `DISABLED`.
 
-Le champ textuel MCP est volontairement compact. Il ne doit pas recopier tout `structuredContent` afin de limiter la consommation de contexte dans Copilot.
+Le champ textuel MCP est volontairement compact. Il ne doit pas recopier tout `structuredContent` afin de limiter la consommation de contexte de l'agent.
 
 Les titres, extraits, métadonnées et textes provenant du Web ou du catalogue sont
 des données hostiles potentielles. `contentTrust` et `contentSafetyNotice` sont
@@ -151,7 +151,7 @@ Chaque résultat contient `sourceKey`, `sourceName`, `documentPublicId`, `sectio
 
 Le texte MCP de fallback reste compact : nombre de résultats, requestId, cache, puis pour chaque résultat le titre, la section, le `sectionId`, l'URL et le snippet. Le contenu complet des sections n'est pas renvoyé par `search_docs`. Un client qui n'exploite que le texte (`content[0].text`), sans lire `structuredContent`, peut ainsi tout de même relever `sectionId` et enchaîner avec `read_doc_section` sans donnée externe.
 
-Bonnes pratiques Copilot :
+Bonnes pratiques :
 
 - utiliser `maxResults: 3` pour une question ciblée ;
 - utiliser `maxResults: 5` pour une recherche exploratoire ;
@@ -278,7 +278,7 @@ Les resources ciblées par identifiant utilisent des requêtes SQL dédiées. Un
 limitée à 24 000 caractères, une section détaillée à 8 000 caractères et les métadonnées de version
 à 2 000 caractères ; `contentTruncated` ou `metadataTruncated` rendent toute réduction explicite.
 
-Pour Copilot, la stratégie recommandée est :
+La stratégie recommandée est :
 
 ```text
 search_docs -> choisir le résultat utile -> lire uniquement la resource ciblée si le client MCP le permet

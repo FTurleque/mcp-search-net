@@ -4,7 +4,7 @@
 
 Le serveur accepte uniquement des lectures. Il écrit deux bases SQLite locales séparées :
 `cache.sqlite`, cache Web jetable, et `catalog.db`, catalogue documentaire persistant administré
-hors MCP. Il n’exécute pas le contenu récupéré et n’accorde à Copilot aucun accès direct aux API ou
+hors MCP. Il n’exécute pas le contenu récupéré et n’accorde au client MCP aucun accès direct aux API ou
 fonctionnalités avancées de Crawl4AI. Le candidat `1.1.0` expose exactement cinq outils read-only :
 `search_web`, `fetch_url`, `search_docs`, `list_docs` et `read_doc_section`. Toutes les resources
 restent également read-only.

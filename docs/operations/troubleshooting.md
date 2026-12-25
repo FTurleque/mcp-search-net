@@ -1,11 +1,11 @@
 # Dépannage
 
-## Les outils n’apparaissent pas dans Copilot
+## Les outils n’apparaissent pas dans le client MCP
 
-- vérifier que le chemin dans `mcp.json` vient du fichier généré `%LOCALAPPDATA%\mcp-search-net\mcp.json.example` ;
-- redémarrer le serveur MCP dans l’interface Copilot ;
+- vérifier que le chemin déclaré dans le client vient du fichier généré `mcp.json.example` du dossier d’installation ;
+- redémarrer le serveur MCP dans le client (`/mcp` dans Claude Code) ou relancer celui-ci ;
 - vérifier que le lanceur et `app\build\bootstrap\main.js` existent ;
-- consulter `stderr` dans les journaux Copilot/IntelliJ.
+- consulter `stderr` dans les journaux du client.
 
 ## SearXNG ou Crawl4AI est indisponible
 
@@ -55,4 +55,4 @@ Le domaine peut résoudre vers une adresse privée/réservée, contenir un port 
 
 ## Le serveur semble silencieux
 
-C’est normal lorsqu’aucun client MCP ne lui envoie de message. `stdout` est réservé au protocole. Utiliser Copilot ou un client MCP de test, et lire les logs sur `stderr`.
+C’est normal lorsqu’aucun client MCP ne lui envoie de message. `stdout` est réservé au protocole. Utiliser un client MCP, et lire les logs sur `stderr`.

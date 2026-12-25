@@ -20,8 +20,8 @@
 ```mermaid
 flowchart TB
     subgraph host["«node»\nPoste développeur (Windows / Linux / macOS)"]
-        subgraph ide["IDE (IntelliJ IDEA)"]
-            copilot["GitHub Copilot\n«Software System»"]
+        subgraph client["Client MCP"]
+            claude["Claude Code\n«Software System»"]
         end
 
         subgraph nodeproc["«node»\nProcessus Node.js 24"]
@@ -47,7 +47,7 @@ flowchart TB
 
     internet["🌐 Internet\n«node externe»"]
 
-    copilot -- "MCP STDIO\nstdin/stdout" --> mcp
+    claude -- "MCP STDIO\nstdin/stdout" --> mcp
     mcp -- "lit" --> configYaml
     mcp -- "lit" --> officialSrc
     mcp -- "lit" --> dotenv

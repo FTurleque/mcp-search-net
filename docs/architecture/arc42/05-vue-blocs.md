@@ -11,7 +11,7 @@ Le processus Node.js est le seul conteneur applicatif. Il embarque toutes les co
 ```mermaid
 flowchart TB
     subgraph client["«Person» / «Software System»\nClient MCP"]
-        llm["Agent LLM\n(Copilot, Claude, Codex…)"]
+        llm["Agent LLM\n(Claude, Codex…)"]
     end
 
     subgraph node["«node»\nProcessus Node.js 24 — mcp-search-net v1.1.0"]

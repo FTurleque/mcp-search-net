@@ -29,15 +29,15 @@
 
 ## 3.2 Acteurs et systèmes externes
 
-| Acteur / Système                        | Type                                    | Rôle                                                                        | Interface                                      |
-| --------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------- |
-| **Développeur**                         | Personne                                | Configure, installe et utilise le serveur via son IDE ou un client MCP      | Configuration YAML / variables d'environnement |
-| **Agent LLM** (Copilot, Claude, Codex…) | Système logiciel externe                | Appelle les outils MCP pour enrichir son contexte                           | MCP STDIO JSON-RPC                             |
-| **SearXNG**                             | Système logiciel externe (Docker local) | Moteur de méta-recherche Web                                                | HTTP JSON (`/search?format=json`)              |
-| **Crawl4AI**                            | Système logiciel externe (Docker local) | Extraction de contenu HTML/PDF avec Playwright                              | HTTP JSON (`raw://` document neutralisé)       |
-| **Internet (Web public)**               | Système externe                         | Pages, sitemaps, `robots.txt` récupérés par la passerelle sécurisée         | HTTPS (ports 80/443 uniquement)                |
-| **Système de fichiers local**           | Infrastructure                          | Stockage des bases SQLite, de la configuration et des clés secrètes locales | Fichiers sur disque                            |
-| **Docker Engine**                       | Infrastructure                          | Exécution conteneurisée de SearXNG et Crawl4AI                              | Docker Compose                                 |
+| Acteur / Système               | Type                                    | Rôle                                                                        | Interface                                      |
+| ------------------------------ | --------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------- |
+| **Développeur**                | Personne                                | Configure, installe et utilise le serveur via son IDE ou un client MCP      | Configuration YAML / variables d'environnement |
+| **Agent LLM** (Claude, Codex…) | Système logiciel externe                | Appelle les outils MCP pour enrichir son contexte                           | MCP STDIO JSON-RPC                             |
+| **SearXNG**                    | Système logiciel externe (Docker local) | Moteur de méta-recherche Web                                                | HTTP JSON (`/search?format=json`)              |
+| **Crawl4AI**                   | Système logiciel externe (Docker local) | Extraction de contenu HTML/PDF avec Playwright                              | HTTP JSON (`raw://` document neutralisé)       |
+| **Internet (Web public)**      | Système externe                         | Pages, sitemaps, `robots.txt` récupérés par la passerelle sécurisée         | HTTPS (ports 80/443 uniquement)                |
+| **Système de fichiers local**  | Infrastructure                          | Stockage des bases SQLite, de la configuration et des clés secrètes locales | Fichiers sur disque                            |
+| **Docker Engine**              | Infrastructure                          | Exécution conteneurisée de SearXNG et Crawl4AI                              | Docker Compose                                 |
 
 ---
 
@@ -52,9 +52,9 @@ flowchart TB
 
     llm["🤖 Agent LLM
     «Software System»
-    GitHub Copilot /
     Claude Code /
-    Codex Desktop"]
+    Claude Desktop /
+    Codex"]
 
     mcp["🔍 mcp-search-net
     «Software System»

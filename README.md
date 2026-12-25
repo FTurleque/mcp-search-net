@@ -3,9 +3,8 @@
 > **Licence propriétaire source-available — Tous droits réservés.** La visibilité publique du dépôt donne accès au code source mais ne transforme pas mcp-search-net en logiciel open source. Voir la section [Licence](#licence) et le fichier [`LICENSE`](LICENSE).
 
 Serveur MCP local, en lecture seule, destiné aux clients MCP compatibles. Le périmètre de
-certification native retenu couvre Claude Code, Claude Desktop et Codex. La compatibilité
-IntelliJ IDEA / GitHub Copilot reste disponible pour les utilisateurs qui en ont besoin, mais elle
-n'appartient plus au périmètre de certification du projet. La V1 expose deux outils Web stables :
+certification native retenu couvre Claude Code, Claude Desktop et Codex. La V1 expose deux outils
+Web stables :
 
 - `search_web` découvre des pages avec SearXNG et privilégie les domaines du registre officiel ; en
   mode `strict`, la découverte est contrainte aux domaines vérifiés avant le filtrage final ;
@@ -154,13 +153,12 @@ Le profil Docker de production utilise `history.enabled: false` et `history.expo
 `list_search_history` n'apparaît pas dans l'inventaire MCP tant que l'utilisateur ne choisit pas de
 modifier explicitement cette politique.
 
-## Compatibilité IntelliJ IDEA / GitHub Copilot
+## Configuration des clients MCP
 
-Le chemin exact de la configuration MCP dépend de la version d’IntelliJ et du plugin GitHub Copilot.
-Cette intégration reste supportée à titre de compatibilité, sans faire partie du périmètre de
-certification native courant. Avec `config/application.yml` de développement, le serveur expose six
-outils : `search_web`, `fetch_url`, `search_docs`, `list_docs`, `read_doc_section` et
-`list_search_history`. Avec les profils de production, `list_search_history` est absent par défaut.
+Sous Windows, l'installateur enregistre le serveur dans Claude Code, Claude Desktop et Codex. Avec
+`config/application.yml` de développement, le serveur expose six outils : `search_web`, `fetch_url`,
+`search_docs`, `list_docs`, `read_doc_section` et `list_search_history`. Avec les profils de
+production, `list_search_history` est absent par défaut.
 
 Exécution Node locale, après `npm run build` :
 
@@ -178,8 +176,8 @@ Exécution Node locale, après `npm run build` :
 
 Les resources catalogue sont un canal read-only complémentaire ; leur affichage et leur exploitation
 directe dépendent du client MCP. Le workflow portable recommandé reste `search_docs`, sélection de
-1 à 3 résultats, puis `read_doc_section`. Voir le
-[guide IntelliJ détaillé](docs/getting-started/intellij-copilot.md).
+1 à 3 résultats, puis `read_doc_section`. Voir
+[Configurer un client MCP](docs/getting-started/clients-mcp.md).
 
 ## Configuration
 

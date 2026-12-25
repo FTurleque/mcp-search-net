@@ -1,8 +1,8 @@
-# Catalogue V2.11 — usage sobre avec Copilot
+# Catalogue V2.11 — usage sobre du contexte
 
 ## Objectif
 
-Réduire la consommation de contexte Copilot sans perdre la qualité des réponses documentaires.
+Réduire la consommation de contexte de l'agent sans perdre la qualité des réponses documentaires.
 
 ## Workflow recommandé
 
@@ -62,7 +62,7 @@ Lit une seule section par identifiant avec une limite de caractères.
 
 ## À éviter
 
-Ne pas demander à Copilot de lire toutes les sections du catalogue.
+Ne pas demander à l'agent de lire toutes les sections du catalogue.
 
 Préférer une recherche ciblée, puis une lecture ciblée.
 
