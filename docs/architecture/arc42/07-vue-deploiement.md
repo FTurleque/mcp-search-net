@@ -25,7 +25,7 @@ C4Deployment
 
     Deployment_Node(host, "Poste développeur", "Windows, Linux ou macOS") {
         Deployment_Node(client, "Client MCP", "IDE ou CLI") {
-            Container(llm, "Agent LLM", "Copilot, Claude Code, Codex", "Lance le serveur")
+            Container(llm, "Agent LLM", "Claude Code, Claude Desktop, Codex", "Lance le serveur")
         }
         Deployment_Node(node, "Processus Node.js", "Node.js 24") {
             Container(mcp, "Serveur MCP", "TypeScript", "npm run dev ou build/bootstrap/main.js")

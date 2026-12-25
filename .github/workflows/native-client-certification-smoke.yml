@@ -53,17 +53,6 @@ jobs:
             }
           }
 
-          $expectedExcluded = @('IntelliJ IDEA + GitHub Copilot', 'GitHub Copilot CLI')
-          $excluded = @($report.excludedClients)
-          if ($excluded.Count -ne $expectedExcluded.Count) {
-            throw "Expected two excluded compatibility clients, got $($excluded.Count)."
-          }
-          foreach ($name in $expectedExcluded) {
-            if (@($excluded | Where-Object { $_ -eq $name }).Count -ne 1) {
-              throw "Missing excluded compatibility client: $name"
-            }
-          }
-
           if ($null -ne $report.reportPath) { throw 'Smoke collection must not persist a certification report.' }
           if (-not (Test-Path -LiteralPath $output -PathType Container)) { throw 'Smoke output directory was not created.' }
           if (@(Get-ChildItem -LiteralPath $output -File -ErrorAction Stop).Count -ne 0) {

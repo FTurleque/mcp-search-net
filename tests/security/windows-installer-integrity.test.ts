@@ -109,8 +109,7 @@ describe('Windows installer runtime integrity', () => {
     expect(configureInstall).toContain('entrée non suivie par cet installateur — préservée');
     expect(configureInstall).toContain("state = 'prepared'");
     expect(configureInstall).toContain("state = 'applied'");
-    expect(configureInstall).toContain('$legacyOwned = $false');
-    expect(configureInstall).toContain('ancienne entrée mcpServers non gérée — préservée');
+    expect(configureInstall).toContain('ne correspond plus au fingerprint géré — préservé');
     expect(configureInstall).not.toContain('$existed = Get-PropertyExists $root $ServerKey');
   });
 
@@ -182,14 +181,14 @@ describe('Windows installer runtime integrity', () => {
     expect(installedProbe).toContain('command: resolvedLauncher');
   });
 
-  it('generates Copilot-compatible local MCP examples', () => {
+  it('generates standard STDIO MCP examples', () => {
     expect(installer).toContain(
       "$ConfigureInstall = Join-Path $InstallRoot 'scripts\\configure-install.ps1'",
     );
     expect(configureInstall).toContain('mcpServers = [ordered]@{');
     expect(configureInstall).not.toMatch(/^\s*servers = \[ordered\]@\{/mu);
-    expect(configureInstall).toContain("type = 'local'");
-    expect(configureInstall).toContain("tools = @('*')");
+    expect(configureInstall).toContain("type = 'stdio'");
+    expect(configureInstall).not.toContain("type = 'local'");
     expect(installationRecipe).toContain("$McpExample.mcpServers.'mcp-search-net'");
   });
 

@@ -8,7 +8,7 @@ schema: detailed-uml
 # crée une clé et un astérisque en tête crée un alias ; OpenSpec ignore alors les règles de
 # l'artefact, ou le fichier entier, avec un simple avertissement.
 context: |
-  mcp-search-net est un serveur MCP local, lancé en STDIO par un client (GitHub Copilot, Claude Code,
+  mcp-search-net est un serveur MCP local, lancé en STDIO par un client (Claude Code, Claude Desktop,
   Codex). Il cherche sur le Web, lit une URL publique et interroge un catalogue documentaire local. Il
   n'exécute aucun LLM et n'exige aucune API commerciale.
 

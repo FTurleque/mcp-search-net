@@ -76,51 +76,28 @@ try {
     $env:USERPROFILE = $SandboxUser
 
     $absent = Invoke-Detect 'absent'
-    foreach ($section in @('CopilotJetBrains', 'CopilotCli', 'ClaudeDesktop', 'ClaudeCode', 'CodexDesktop')) {
+    foreach ($section in @('ClaudeDesktop', 'ClaudeCode', 'CodexDesktop')) {
         Assert-State $absent $section 'Absent' '0' '0'
     }
 
-    New-Item -ItemType Directory -Force -Path (Join-Path $SandboxLocal 'github-copilot\intellij') | Out-Null
     New-Item -ItemType Directory -Force -Path (Join-Path $SandboxRoaming 'Claude\logs') | Out-Null
     New-Item -ItemType Directory -Force -Path (Join-Path $SandboxUser '.local\bin') | Out-Null
     New-FakeExecutable (Join-Path $SandboxUser '.local\bin\claude.exe') ''
     New-Item -ItemType Directory -Force -Path (Join-Path $SandboxUser '.codex') | Out-Null
     [System.IO.File]::WriteAllText((Join-Path $SandboxUser '.codex\config.toml'), "# test`r`n", [System.Text.Encoding]::UTF8)
 
-    $fakeBin = Join-Path $Root 'bin'
-    $copilotCmd = Join-Path $fakeBin 'copilot.cmd'
-    New-FakeExecutable $copilotCmd "@echo off`r`nexit /b 0`r`n"
-    $env:PATH = $fakeBin + ';' + $OriginalPath
-
     $missing = Invoke-Detect 'missing'
-    foreach ($section in @('CopilotJetBrains', 'CopilotCli', 'ClaudeDesktop', 'ClaudeCode', 'CodexDesktop')) {
+    foreach ($section in @('ClaudeDesktop', 'ClaudeCode', 'CodexDesktop')) {
         Assert-State $missing $section 'Missing' '1' '0'
     }
 
-    # Regression: a broken "copilot" shim earlier on PATH (observed in the wild -- an editor
-    # extension shipping its own copilot.ps1 proxy that references PowerShell 6+ automatic
-    # variables such as $IsWindows, unavailable under Windows PowerShell 5.1 + StrictMode) must
-    # not make a perfectly working CLI further down PATH look uninstalled.
-    $brokenShimDir = Join-Path $Root 'broken-copilot-shim'
-    New-FakeExecutable (Join-Path $brokenShimDir 'copilot.ps1') '$IsWindows | Out-Null'
-    $pathWithBrokenShim = $brokenShimDir + ';' + $env:PATH
-    $previousPath = $env:PATH
-    $env:PATH = $pathWithBrokenShim
-    try {
-        $shimmed = Invoke-Detect 'copilot-shim-regression'
-        Assert-State $shimmed 'CopilotCli' 'Missing' '1' '0'
-    }
-    finally {
-        $env:PATH = $previousPath
-    }
-
-    $clients = 'copilot-jetbrains,copilot-cli,claude-desktop,claude-code,codex'
+    $clients = 'claude-desktop,claude-code,codex'
     $log = Join-Path $Root 'apply.log'
     & $ScriptUnderTest -Mode Apply -InstallRoot $InstallRoot -Clients $clients -LogPath $log
     if ($LASTEXITCODE -ne 0) { throw "Apply initial a échoué : $LASTEXITCODE`n$(Get-Content $log -Raw)" }
 
     $integrated = Invoke-Detect 'integrated'
-    foreach ($section in @('CopilotJetBrains', 'CopilotCli', 'ClaudeDesktop', 'ClaudeCode', 'CodexDesktop')) {
+    foreach ($section in @('ClaudeDesktop', 'ClaudeCode', 'CodexDesktop')) {
         Assert-State $integrated $section 'Integrated' '0' '1'
         if ($integrated[$section]['Reason'] -notmatch 'déjà intégré et conforme') {
             throw "$section n'affiche pas le statut déjà intégré : $($integrated[$section]['Reason'])"
@@ -149,8 +126,6 @@ try {
 
     $metadata = Get-Content -LiteralPath (Join-Path $InstallRoot 'mcp-client-integrations.json') -Raw | ConvertFrom-Json
     foreach ($key in @(
-        'copilot-jetbrains:mcp-search-net',
-        'copilot-cli:mcp-search-net',
         'claude-desktop:mcp-search-net',
         'claude-code:mcp-search-net',
         'codex:mcp-search-net'
@@ -163,18 +138,14 @@ try {
     # --- Global agent policy: applied by this real script, alongside MCP registration ---
     $claudeCodePolicy = Join-Path $SandboxUser '.claude\CLAUDE.md'
     $codexPolicy = Join-Path $SandboxUser '.codex\AGENTS.md'
-    $copilotCliPolicy = Join-Path $SandboxUser '.copilot\copilot-instructions.md'
-    $jetBrainsPolicy = Join-Path $SandboxLocal 'github-copilot\intellij\global-copilot-instructions.md'
 
     Assert-GlobalPolicyPresent $claudeCodePolicy 'Claude Code'
     Assert-GlobalPolicyPresent $codexPolicy 'Codex'
-    Assert-GlobalPolicyPresent $copilotCliPolicy 'Copilot CLI'
-    Assert-GlobalPolicyPresent $jetBrainsPolicy 'Copilot JetBrains'
-    if (Test-Path -LiteralPath (Join-Path $SandboxRoaming 'Claude\global-copilot-instructions.md')) {
+    if (Test-Path -LiteralPath (Join-Path $SandboxRoaming 'Claude\CLAUDE.md')) {
         throw 'Claude Desktop ne doit jamais recevoir de politique globale.'
     }
 
-    foreach ($key in @('copilot-jetbrains:global-policy', 'copilot-cli:global-policy', 'claude-code:global-policy', 'codex:global-policy')) {
+    foreach ($key in @('claude-code:global-policy', 'codex:global-policy')) {
         $afterPolicyMetadata = Get-Content -LiteralPath (Join-Path $InstallRoot 'mcp-client-integrations.json') -Raw | ConvertFrom-Json
         if ($null -eq ($afterPolicyMetadata.PSObject.Properties | Where-Object Name -eq $key | Select-Object -First 1)) {
             throw "Métadonnée d'ownership de politique globale absente : $key"

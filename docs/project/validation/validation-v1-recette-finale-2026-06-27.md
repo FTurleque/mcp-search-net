@@ -144,7 +144,7 @@ npm run test:e2e  # Lance scripts/run-live-tests.mjs
 
 ### Configuration MCP dans IntelliJ
 
-Suivre [docs/getting-started/intellij-copilot.md](../../user/intellij-copilot.md) et [docs/planning/recette-intellij-v1.md](recette-intellij-v1.md).
+Suivre [docs/getting-started/intellij-copilot.md](../../user/clients-mcp.md) et [docs/planning/recette-intellij-v1.md](recette-intellij-v1.md).
 
 #### Option A : Node local
 

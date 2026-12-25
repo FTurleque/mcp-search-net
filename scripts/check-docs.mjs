@@ -415,7 +415,7 @@ function validateReleaseAndInstallerHardening() {
     "ownership    = 'preexisting'",
     "if ($rec.ownership -ne 'managed')",
     'Configuration JSON invalide',
-    'ancienne entrée mcpServers non gérée — préservée',
+    'ne correspond plus au fingerprint géré — préservé',
   ]) {
     requireText(
       configureInstall,

@@ -70,6 +70,14 @@ Le post-install peut configurer les clients MCP détectés. Les règles d’owne
 
 L’état d’ownership est conservé dans `mcp-client-integrations.json`.
 
+### GitHub Copilot
+
+GitHub Copilot (CLI et JetBrains) n'est pas un client pris en charge. À chaque mise à jour comme à la
+désinstallation, le post-install retire des fichiers Copilot l'entrée `mcp-search-net` et le bloc de
+politique globale enregistrés `managed` par une version antérieure. Une entrée préexistante ou
+modifiée par l'utilisateur est préservée. Un fichier Copilot illisible ne bloque pas la mise à jour :
+le nettoyage est retenté à l'exécution suivante.
+
 ## Politique globale d'agent (Global Agent Policy)
 
 En complément de l'enregistrement MCP ci-dessus, le post-install installe une courte politique
@@ -79,23 +87,20 @@ strictement additive : elle ne remplace jamais l'enregistrement MCP existant et 
 paramètre de sécurité (permissions, sandbox, autorisation d'outils) des clients concernés.
 
 **mcp-search-net n'installe jamais cette politique dans un dépôt applicatif.** Aucun fichier
-`CLAUDE.md`, `AGENTS.md`, `.github\copilot-instructions.md` ou `.github\instructions\` d'un dépôt
-ouvert par l'utilisateur n'est jamais créé ni modifié par cette fonctionnalité — uniquement les
-chemins globaux ci-dessous, résolus depuis `USERPROFILE` / `LOCALAPPDATA` / `CODEX_HOME` /
-`COPILOT_HOME`, jamais depuis le répertoire courant ou un dépôt Git.
+`CLAUDE.md` ou `AGENTS.md` d'un dépôt ouvert par l'utilisateur n'est jamais créé ni modifié par cette
+fonctionnalité — uniquement les chemins globaux ci-dessous, résolus depuis `USERPROFILE` /
+`CODEX_HOME`, jamais depuis le répertoire courant ou un dépôt Git.
 
-| Client                   | Fichier global                                                                                  |
-| ------------------------ | ----------------------------------------------------------------------------------------------- |
-| Claude Code              | `%USERPROFILE%\.claude\CLAUDE.md`                                                               |
-| Codex                    | `$CODEX_HOME\AGENTS.md`, sinon `%USERPROFILE%\.codex\AGENTS.md`                                 |
-| GitHub Copilot CLI       | `$COPILOT_HOME\copilot-instructions.md`, sinon `%USERPROFILE%\.copilot\copilot-instructions.md` |
-| GitHub Copilot JetBrains | `%LOCALAPPDATA%\github-copilot\intellij\global-copilot-instructions.md`                         |
+| Client      | Fichier global                                                  |
+| ----------- | --------------------------------------------------------------- |
+| Claude Code | `%USERPROFILE%\.claude\CLAUDE.md`                               |
+| Codex       | `$CODEX_HOME\AGENTS.md`, sinon `%USERPROFILE%\.codex\AGENTS.md` |
 
 Claude Desktop n'est pas concerné par cette fonctionnalité : seul son enregistrement MCP existant
 est géré.
 
 Le contenu géré est délimité par les marqueurs `<!-- BEGIN MCP-SEARCH-NET GLOBAL POLICY -->` et
-`<!-- END MCP-SEARCH-NET GLOBAL POLICY -->`, identiques dans les quatre fichiers. Les mêmes règles
+`<!-- END MCP-SEARCH-NET GLOBAL POLICY -->`, identiques dans les deux fichiers. Les mêmes règles
 d'ownership que pour l'enregistrement MCP s'appliquent au bloc géré :
 
 - le contenu de l'utilisateur en dehors du bloc n'est jamais modifié ;

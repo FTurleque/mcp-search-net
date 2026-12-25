@@ -29,7 +29,7 @@ Non déterminé : aucune source du dépôt ne consigne les autres outils d'insta
 4. Une mise à jour se fait sur place par une transaction journalisée : préparation, remplacement des fichiers du programme, puis restauration de la version précédente en cas d'échec ou d'interruption.
 5. `.env`, `data`, les fichiers de configuration et le suivi des clients MCP sont conservés. Seule exception : un `history.enabled: true` hérité d'un ancien défaut passe à `false` ([DATA-0021](DATA-0021-tenir-un-journal-local-separe-et-optionnel.md)).
 6. L'`AppId` ne change pas d'une version à l'autre.
-7. La désinstallation ne retire que les entrées de clients MCP marquées `managed`. Le setup peut remplacer une entrée différente de la sienne, pour un client que l'utilisateur garde sélectionné, après sauvegarde du fichier ; l'entrée devient `managed`.
+7. La désinstallation ne retire que les entrées de clients MCP marquées `managed`. Le setup peut remplacer une entrée différente de la sienne, pour un client que l'utilisateur garde sélectionné, après sauvegarde du fichier ; l'entrée devient `managed`. Pour un client qui n'est plus pris en charge, chaque configuration retire l'entrée `managed` et préserve celles de l'utilisateur.
 
 Périmètre : `packaging/windows`, `scripts/release`. Hors périmètre : l'image Docker et l'installation depuis les sources.
 
