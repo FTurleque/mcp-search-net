@@ -287,7 +287,7 @@ describe('Windows in-place upgrade contract', () => {
     expect(configureInstaller).toContain('$bytes[0] -eq 0xEF');
     expect(configureInstaller).toContain('$bytes[1] -eq 0xBB');
     expect(configureInstaller).toContain('$bytes[2] -eq 0xBF');
-    expect(upgradeExercise).toContain("-ConcurrentPublishTarget 'mcp.json'");
+    expect(upgradeExercise).toContain("-ConcurrentPublishTarget 'claude_desktop_config.json'");
     expect(upgradeExercise).toContain('Une modification concurrente étrangère a été perdue.');
     expect(upgradeExercise).toContain('foreignObject.preserve');
   });
@@ -385,9 +385,9 @@ describe('Windows in-place upgrade contract', () => {
       const installRoot = join(root, 'install');
       const localAppData = join(root, 'local');
       const userProfile = join(root, 'user');
-      const clientPath = join(localAppData, 'github-copilot', 'intellij', 'mcp.json');
+      const clientPath = join(localAppData, 'Roaming', 'Claude', 'claude_desktop_config.json');
       const sidecarPath = join(installRoot, 'mcp-client-integrations.json');
-      mkdirSync(dirname(clientPath), { recursive: true });
+      mkdirSync(join(dirname(clientPath), 'logs'), { recursive: true });
       mkdirSync(userProfile, { recursive: true });
 
       try {
@@ -395,8 +395,8 @@ describe('Windows in-place upgrade contract', () => {
           installRoot,
           localAppData,
           userProfile,
-          ['-Clients', 'copilot-jetbrains'],
-          { MCP_SEARCH_NET_TEST_CRASH_BEFORE_CONFIG_PUBLISH: 'mcp.json' },
+          ['-Clients', 'claude-desktop'],
+          { MCP_SEARCH_NET_TEST_CRASH_BEFORE_CONFIG_PUBLISH: 'claude_desktop_config.json' },
         );
         expect(crashed.status).not.toBe(0);
 
@@ -404,14 +404,14 @@ describe('Windows in-place upgrade contract', () => {
           string,
           { readonly ownership: string; readonly state: string }
         >;
-        expect(prepared['copilot-jetbrains:mcp-search-net']).toMatchObject({
+        expect(prepared['claude-desktop:mcp-search-net']).toMatchObject({
           ownership: 'managed',
           state: 'prepared',
         });
 
         const userConfig = `${JSON.stringify(
           {
-            servers: {
+            mcpServers: {
               'mcp-search-net': {
                 command: 'user-owned-command.exe',
                 args: ['--user-owned'],
@@ -441,20 +441,20 @@ describe('Windows in-place upgrade contract', () => {
     const installRoot = join(root, 'install');
     const localAppData = join(root, 'local');
     const userProfile = join(root, 'user');
-    const clientPath = join(localAppData, 'github-copilot', 'intellij', 'mcp.json');
-    mkdirSync(dirname(clientPath), { recursive: true });
+    const clientPath = join(localAppData, 'Roaming', 'Claude', 'claude_desktop_config.json');
+    mkdirSync(join(dirname(clientPath), 'logs'), { recursive: true });
     mkdirSync(userProfile, { recursive: true });
 
     try {
       const installed = runConfigure(installRoot, localAppData, userProfile, [
         '-Clients',
-        'copilot-jetbrains',
+        'claude-desktop',
       ]);
       expect(installed.status).toBe(0);
 
       const userConfig = `${JSON.stringify(
         {
-          servers: {
+          mcpServers: {
             'mcp-search-net': {
               command: 'replacement-owned-by-user.exe',
               args: ['--keep-me'],
@@ -482,12 +482,12 @@ describe('Windows in-place upgrade contract', () => {
       const installRoot = join(root, 'install');
       const localAppData = join(root, 'local');
       const userProfile = join(root, 'user');
-      mkdirSync(join(localAppData, 'github-copilot', 'intellij'), { recursive: true });
+      mkdirSync(join(localAppData, 'Roaming', 'Claude', 'logs'), { recursive: true });
       mkdirSync(userProfile, { recursive: true });
 
       try {
         const concurrentLedger = JSON.stringify({
-          'claude-desktop:mcp-search-net': {
+          'codex:mcp-search-net': {
             ownership: 'preexisting',
             state: 'observed',
             configPath: 'foreign-writer',
@@ -498,7 +498,7 @@ describe('Windows in-place upgrade contract', () => {
           installRoot,
           localAppData,
           userProfile,
-          ['-Clients', 'copilot-jetbrains'],
+          ['-Clients', 'claude-desktop'],
           {
             MCP_SEARCH_NET_TEST_CONCURRENT_CONFIG_PUBLISH: 'mcp-client-integrations.json',
             MCP_SEARCH_NET_TEST_CONCURRENT_CONFIG_CONTENT_BASE64: Buffer.from(
@@ -512,11 +512,11 @@ describe('Windows in-place upgrade contract', () => {
         const ledger = JSON.parse(
           readFileSync(join(installRoot, 'mcp-client-integrations.json'), 'utf8'),
         ) as Record<string, { readonly ownership: string; readonly state: string }>;
-        expect(ledger['claude-desktop:mcp-search-net']).toMatchObject({
+        expect(ledger['codex:mcp-search-net']).toMatchObject({
           ownership: 'preexisting',
           state: 'observed',
         });
-        expect(ledger['copilot-jetbrains:mcp-search-net']).toMatchObject({
+        expect(ledger['claude-desktop:mcp-search-net']).toMatchObject({
           ownership: 'managed',
           state: 'applied',
         });
@@ -533,9 +533,13 @@ describe('Windows in-place upgrade contract', () => {
       const installRoot = join(root, 'install');
       const localAppData = join(root, 'local');
       const userProfile = join(root, 'user');
-      const jetBrainsPath = join(localAppData, 'github-copilot', 'intellij', 'mcp.json');
+      const claudeDesktopPath = join(
+        localAppData,
+        'Roaming',
+        'Claude',
+        'claude_desktop_config.json',
+      );
       const claudeLogs = join(localAppData, 'Roaming', 'Claude', 'logs');
-      mkdirSync(dirname(jetBrainsPath), { recursive: true });
       mkdirSync(claudeLogs, { recursive: true });
       mkdirSync(userProfile, { recursive: true });
 
@@ -544,7 +548,7 @@ describe('Windows in-place upgrade contract', () => {
           installRoot,
           localAppData,
           userProfile,
-          ['-Clients', 'copilot-jetbrains,claude-desktop'],
+          ['-Clients', 'claude-desktop,codex'],
           { MCP_SEARCH_NET_TEST_FAIL_INTEGRATIONS_SAVE_ON_ATTEMPT: '1' },
         );
         expect(result.status).toBe(20);
@@ -552,15 +556,13 @@ describe('Windows in-place upgrade contract', () => {
         const ledger = JSON.parse(
           readFileSync(join(installRoot, 'mcp-client-integrations.json'), 'utf8'),
         ) as Record<string, { readonly ownership: string; readonly state: string }>;
-        expect(ledger['copilot-jetbrains:mcp-search-net']).toBeUndefined();
-        expect(ledger['claude-desktop:mcp-search-net']).toMatchObject({
+        expect(ledger['claude-desktop:mcp-search-net']).toBeUndefined();
+        expect(ledger['codex:mcp-search-net']).toMatchObject({
           ownership: 'managed',
           state: 'applied',
         });
-        expect(existsSync(jetBrainsPath)).toBe(false);
-        expect(
-          existsSync(join(localAppData, 'Roaming', 'Claude', 'claude_desktop_config.json')),
-        ).toBe(true);
+        expect(existsSync(claudeDesktopPath)).toBe(false);
+        expect(existsSync(join(userProfile, '.codex', 'config.toml'))).toBe(true);
       } finally {
         rmSync(root, { recursive: true, force: true });
       }
@@ -601,29 +603,26 @@ describe('Windows in-place upgrade contract', () => {
       // A smoke/validation run against an install root that was already
       // configured must not silently rewrite an unchanged client entry on
       // every run, and must say so clearly rather than staying silent.
-      // Use copilot-jetbrains rather than copilot-cli: JetBrains detection is
-      // directory-existence-based (fakeable here), while copilot-cli depends
-      // on a real `copilot` executable being on PATH, which CI runners don't
-      // have.
+      // Claude Desktop detection is directory-existence-based, so it is fakeable here.
       const root = mkdtempSync(join(tmpdir(), 'mcp-already-integrated-json-'));
       const installRoot = join(root, 'install');
       const localAppData = join(root, 'local');
       const userProfile = join(root, 'user');
-      mkdirSync(join(localAppData, 'github-copilot', 'intellij'), { recursive: true });
+      mkdirSync(join(localAppData, 'Roaming', 'Claude', 'logs'), { recursive: true });
       mkdirSync(userProfile, { recursive: true });
 
       try {
         const first = runConfigure(installRoot, localAppData, userProfile, [
           '-Clients',
-          'copilot-jetbrains',
+          'claude-desktop',
         ]);
         expect(first.status).toBe(0);
-        const configPath = join(localAppData, 'github-copilot', 'intellij', 'mcp.json');
+        const configPath = join(localAppData, 'Roaming', 'Claude', 'claude_desktop_config.json');
         const before = readFileSync(configPath, 'utf8');
 
         const second = runConfigure(installRoot, localAppData, userProfile, [
           '-Clients',
-          'copilot-jetbrains',
+          'claude-desktop',
         ]);
         expect(second.status).toBe(0);
         expect(second.stdout).toContain('aucune modification');

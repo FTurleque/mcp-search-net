@@ -60,10 +60,6 @@ Root: HKCU; Subkey: "Environment"; ValueType: expandsz; ValueName: "MCP_SEARCH_H
 var
   DeleteUserDataOnUninstall: Boolean;
   IntegPage:        TWizardPage;
-  ChkCopilotJB:    TNewCheckBox;
-  LblCopilotStatus: TNewStaticText;
-  ChkCopilotCli:   TNewCheckBox;
-  LblCliStatus:    TNewStaticText;
   ChkClaudeDesktop: TNewCheckBox;
   LblDesktopStatus: TNewStaticText;
   ChkClaudeCode:    TNewCheckBox;
@@ -179,8 +175,6 @@ end;
 
 procedure DisableAllIntegRows(Reason: String);
 begin
-  ChkCopilotJB.Enabled     := False; ChkCopilotJB.Checked     := False; LblCopilotStatus.Caption := Reason;
-  ChkCopilotCli.Enabled    := False; ChkCopilotCli.Checked    := False; LblCliStatus.Caption     := Reason;
   ChkClaudeDesktop.Enabled := False; ChkClaudeDesktop.Checked := False; LblDesktopStatus.Caption := Reason;
   ChkClaudeCode.Enabled    := False; ChkClaudeCode.Checked    := False; LblCodeStatus.Caption    := Reason;
   ChkCodex.Enabled         := False; ChkCodex.Checked         := False; LblCodexStatus.Caption    := Reason;
@@ -216,8 +210,6 @@ begin
     exit;
   end;
 
-  SetIntegAvailability(ChkCopilotJB,     LblCopilotStatus, 'CopilotJetBrains');
-  SetIntegAvailability(ChkCopilotCli,    LblCliStatus,     'CopilotCli');
   SetIntegAvailability(ChkClaudeDesktop, LblDesktopStatus, 'ClaudeDesktop');
   SetIntegAvailability(ChkClaudeCode,    LblCodeStatus,     'ClaudeCode');
   SetIntegAvailability(ChkCodex,         LblCodexStatus,    'CodexDesktop');
@@ -234,25 +226,17 @@ begin
     'SearXNG + Crawl4AI (Docker) démarrent automatiquement.' + #13#10 +
     'Seuls les clients installés dont l''intégration est absente ou différente sont sélectionnables.');
 
-  ChkCopilotJB := TNewCheckBox.Create(IntegPage);
-  LblCopilotStatus := TNewStaticText.Create(IntegPage);
-  ConfigureIntegRow(ChkCopilotJB, LblCopilotStatus, ScaleY(8), 'GitHub Copilot — JetBrains / IntelliJ');
-
-  ChkCopilotCli := TNewCheckBox.Create(IntegPage);
-  LblCliStatus := TNewStaticText.Create(IntegPage);
-  ConfigureIntegRow(ChkCopilotCli, LblCliStatus, ScaleY(62), 'GitHub Copilot CLI');
-
   ChkClaudeDesktop := TNewCheckBox.Create(IntegPage);
   LblDesktopStatus := TNewStaticText.Create(IntegPage);
-  ConfigureIntegRow(ChkClaudeDesktop, LblDesktopStatus, ScaleY(116), 'Claude Desktop');
+  ConfigureIntegRow(ChkClaudeDesktop, LblDesktopStatus, ScaleY(8), 'Claude Desktop');
 
   ChkClaudeCode := TNewCheckBox.Create(IntegPage);
   LblCodeStatus := TNewStaticText.Create(IntegPage);
-  ConfigureIntegRow(ChkClaudeCode, LblCodeStatus, ScaleY(170), 'Claude Code  (CLI)');
+  ConfigureIntegRow(ChkClaudeCode, LblCodeStatus, ScaleY(62), 'Claude Code  (CLI)');
 
   ChkCodex := TNewCheckBox.Create(IntegPage);
   LblCodexStatus := TNewStaticText.Create(IntegPage);
-  ConfigureIntegRow(ChkCodex, LblCodexStatus, ScaleY(224), 'Codex Desktop');
+  ConfigureIntegRow(ChkCodex, LblCodexStatus, ScaleY(116), 'Codex Desktop');
 
   DisableAllIntegRows('Détection en attente...');
 end;
@@ -373,8 +357,6 @@ var
 begin
   Clients := '';
   if IntegPage = nil then begin Result := Clients; exit; end;
-  if ChkCopilotJB.Enabled     and ChkCopilotJB.Checked     then Clients := Clients + 'copilot-jetbrains,';
-  if ChkCopilotCli.Enabled    and ChkCopilotCli.Checked    then Clients := Clients + 'copilot-cli,';
   if ChkClaudeDesktop.Enabled and ChkClaudeDesktop.Checked then Clients := Clients + 'claude-desktop,';
   if ChkClaudeCode.Enabled    and ChkClaudeCode.Checked    then Clients := Clients + 'claude-code,';
   if ChkCodex.Enabled         and ChkCodex.Checked         then Clients := Clients + 'codex,';

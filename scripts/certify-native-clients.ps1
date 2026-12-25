@@ -18,7 +18,6 @@ if (-not $InstallRoot) {
 
 $ExpectedTools = @('search_web', 'fetch_url', 'search_docs', 'list_docs', 'read_doc_section', 'list_search_history')
 $CertificationClients = @('Claude Code', 'Claude Desktop', 'Codex')
-$ExcludedCertificationClients = @('IntelliJ IDEA + GitHub Copilot', 'GitHub Copilot CLI')
 $ServerName = 'mcp-search-net'
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
@@ -329,7 +328,6 @@ if ($SmokeMode) {
         schemaVersion = '1.0'
         mode = 'smoke'
         certificationScope = $CertificationClients
-        excludedClients = $ExcludedCertificationClients
         detected = $detected
         configured = $configured
         reportPath = $null
@@ -350,7 +348,6 @@ $report = [PSCustomObject][ordered]@{
     nodeVersion = if (Get-PropertyExists $buildManifest 'nodeVersion') { [string]$buildManifest.nodeVersion } else { 'UNAVAILABLE' }
     installRoot = (Normalize-PathForReport $InstallRoot)
     certificationScope = $CertificationClients
-    excludedClients = $ExcludedCertificationClients
     expectedTools = $ExpectedTools
     environment = [PSCustomObject][ordered]@{
         os = [Environment]::OSVersion.VersionString

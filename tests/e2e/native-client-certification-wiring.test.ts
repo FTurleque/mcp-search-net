@@ -32,7 +32,6 @@ const powershellArgs = [
 ];
 
 const expectedCertificationClients = ['Claude Code', 'Claude Desktop', 'Codex'];
-const expectedExcludedClients = ['IntelliJ IDEA + GitHub Copilot', 'GitHub Copilot CLI'];
 
 describe('native client certification wiring', () => {
   it('counts semantic managed-environment reuse instead of duplicated helper calls', () => {
@@ -41,8 +40,8 @@ describe('native client certification wiring', () => {
 
     expect(configure).toMatch(managedEnvInitPattern);
     expect(directUses).toBeGreaterThanOrEqual(1);
-    expect(sharedUses).toBeGreaterThanOrEqual(4);
-    expect(directUses + sharedUses).toBeGreaterThanOrEqual(5);
+    expect(sharedUses).toBeGreaterThanOrEqual(2);
+    expect(directUses + sharedUses).toBeGreaterThanOrEqual(3);
     expect(validator).toContain('$managedEnvDirectUses');
     expect(validator).toContain('$managedEnvSharedUses');
     expect(validator).toContain('$managedEnvUses = $managedEnvDirectUses + $managedEnvSharedUses');
@@ -101,7 +100,6 @@ describe('native client certification wiring', () => {
     if (process.platform !== 'win32') {
       expect(collector).toContain("mode = 'smoke'");
       expect(collector).toContain('certificationScope = $CertificationClients');
-      expect(collector).toContain('excludedClients = $ExcludedCertificationClients');
       expect(collector).toContain('reportPath = $null');
       return;
     }
@@ -129,14 +127,12 @@ describe('native client certification wiring', () => {
         schemaVersion: string;
         mode: string;
         certificationScope: string[];
-        excludedClients: string[];
         reportPath: string | null;
       };
 
       expect(report.schemaVersion).toBe('1.0');
       expect(report.mode).toBe('smoke');
       expect(report.certificationScope).toEqual(expectedCertificationClients);
-      expect(report.excludedClients).toEqual(expectedExcludedClients);
       expect(report.reportPath).toBeNull();
       expect(readdirSync(outputDirectory)).toEqual([]);
     } finally {

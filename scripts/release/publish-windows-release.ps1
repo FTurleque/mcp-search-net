@@ -142,7 +142,7 @@ $PreviousAppData = $env:APPDATA
 $PreviousUserProfile = $env:USERPROFILE
 try {
     # The packaged installer configures real per-user MCP client integrations
-    # (Codex, Claude Desktop, Copilot, IntelliJ). Never let a smoke test run
+    # (Claude Code, Claude Desktop, Codex). Never let a smoke test run
     # against the operator's real profile - sandbox LOCALAPPDATA/APPDATA/
     # USERPROFILE for the duration of this install so it can only ever touch
     # disposable files under $ZipSmokeRoot.

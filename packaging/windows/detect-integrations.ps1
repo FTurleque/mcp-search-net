@@ -151,19 +151,11 @@ function Test-EnvExact([object] $Value) {
 function Test-JsonEntryExact([object] $Entry, [string] $Kind) {
     if ($null -eq $Entry) { return $false }
     switch ($Kind) {
-        'JetBrains' {
-            if (-not (Test-PropertySet $Entry @('type', 'command', 'args', 'env')) -or [string]$Entry.type -cne 'stdio') { return $false }
-        }
         'ClaudeDesktop' {
             if (-not (Test-PropertySet $Entry @('command', 'args', 'env'))) { return $false }
         }
         'ClaudeCode' {
             if (-not (Test-PropertySet $Entry @('type', 'command', 'args', 'env')) -or [string]$Entry.type -cne 'stdio') { return $false }
-        }
-        'CopilotCli' {
-            if (-not (Test-PropertySet $Entry @('type', 'command', 'args', 'env', 'tools')) -or [string]$Entry.type -cne 'stdio') { return $false }
-            $tools = @($Entry.tools)
-            if ($tools.Count -ne 1 -or [string]$tools[0] -cne '*') { return $false }
         }
         default { return $false }
     }
@@ -178,10 +170,8 @@ function New-ExpectedEntry([string] $Kind) {
         MCP_CATALOG_PATH = $CatalogPath
     }
     switch ($Kind) {
-        'JetBrains' { return [PSCustomObject][ordered]@{ type = 'stdio'; command = 'cmd.exe'; args = @('/d', '/s', '/c', $BinLauncher); env = $envValue } }
         'ClaudeDesktop' { return [PSCustomObject][ordered]@{ command = 'cmd.exe'; args = @('/d', '/s', '/c', $BinLauncher); env = $envValue } }
         'ClaudeCode' { return [PSCustomObject][ordered]@{ type = 'stdio'; command = 'cmd.exe'; args = @('/d', '/s', '/c', $BinLauncher); env = $envValue } }
-        'CopilotCli' { return [PSCustomObject][ordered]@{ type = 'stdio'; command = 'cmd.exe'; args = @('/d', '/s', '/c', $BinLauncher); env = $envValue; tools = @('*') } }
         default { throw "Type d'intégration inconnu : $Kind" }
     }
 }
@@ -190,41 +180,6 @@ function Resolve-RealCommand([string] $Name) {
     $command = Get-Command $Name -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($command -and $command.CommandType -in @('Application', 'ExternalScript')) { return $command.Source }
     return $null
-}
-
-function Resolve-WorkingCopilotCommand {
-    # A real, working GitHub Copilot CLI can legitimately sit behind an earlier, broken or
-    # foreign "copilot" on PATH (e.g. an editor extension's own CLI proxy) -- picking only the
-    # first PATH match, as Resolve-RealCommand does for every other client, silently reports
-    # "not installed" even when a perfectly good CLI is one entry further down PATH. Try every
-    # candidate, in PATH order, and use the first one that actually answers.
-    $candidates = @(
-        Get-Command 'copilot' -All -ErrorAction SilentlyContinue |
-            Where-Object { $_.CommandType -in @('Application', 'ExternalScript') } |
-            Select-Object -ExpandProperty Source -Unique
-    )
-    foreach ($candidate in $candidates) {
-        if (Test-VsCodeShim $candidate) { continue }
-        if (Test-CommandCapability $candidate @('mcp', '--help')) { return $candidate }
-    }
-    return $null
-}
-
-function Test-VsCodeShim([string] $Path) {
-    if ([string]::IsNullOrWhiteSpace($Path)) { return $false }
-    $lower = $Path.ToLowerInvariant()
-    return ($lower -like '*microsoft vs code*') -or ($lower -like '*code\bin*') -or ($lower -like '*vscode*\bin*')
-}
-
-function Test-CommandCapability([string] $Path, [string[]] $Arguments) {
-    if ([string]::IsNullOrWhiteSpace($Path)) { return $false }
-    # Some third-party wrapper scripts on PATH (observed: VS Code's Copilot Chat extension
-    # ships its own copilot.ps1 proxy) reference PowerShell 6+ automatic variables like
-    # $IsWindows that do not exist under Windows PowerShell 5.1. Under Set-StrictMode that
-    # becomes a terminating error rather than $false, which this try/catch must still treat
-    # as "this particular candidate doesn't work" -- not as "copilot isn't installed at all".
-    try { & $Path @Arguments 2>&1 | Out-Null; return $LASTEXITCODE -eq 0 }
-    catch { return $false }
 }
 
 function Resolve-ClaudeDesktopConfig {
@@ -256,10 +211,10 @@ function Resolve-ClaudeExe {
     return $null
 }
 
-function New-Probe([bool] $Installed, [string] $State, [string] $Reason, [string] $ClientKey, [string] $ConfigFile, [string] $Kind, [string] $RootKey, [string[]] $LegacyRootKeys = @()) {
+function New-Probe([bool] $Installed, [string] $State, [string] $Reason, [string] $ClientKey, [string] $ConfigFile, [string] $Kind, [string] $RootKey) {
     return [PSCustomObject]@{
         Installed = $Installed; State = $State; Reason = $Reason; ClientKey = $ClientKey;
-        ConfigPath = $ConfigFile; Kind = $Kind; RootKey = $RootKey; LegacyRootKeys = $LegacyRootKeys
+        ConfigPath = $ConfigFile; Kind = $Kind; RootKey = $RootKey
     }
 }
 
@@ -273,7 +228,7 @@ function New-Probe([bool] $Installed, [string] $State, [string] $Reason, [string
 # client whose MCP entry is already Integrated still gets the policy the first time it ships.
 #
 # INVARIANT: mcp-search-net global policy is USER-SCOPED ONLY. Resolved exclusively from
-# USERPROFILE / LOCALAPPDATA / CODEX_HOME / COPILOT_HOME, never from a repository-relative path.
+# USERPROFILE / CODEX_HOME, never from a repository-relative path.
 $GlobalPolicyBeginMark = '<!-- BEGIN MCP-SEARCH-NET GLOBAL POLICY -->'
 $GlobalPolicyEndMark = '<!-- END MCP-SEARCH-NET GLOBAL POLICY -->'
 $GlobalPolicySourcePath = Join-Path $InstallRoot 'scripts\mcp-search-net-global-policy.md'
@@ -288,21 +243,9 @@ function Resolve-CodexGlobalInstructionsPath {
     return Join-Path $codexHome 'AGENTS.md'
 }
 
-function Resolve-CopilotCliGlobalInstructionsPath {
-    $copilotHome = [string]$env:COPILOT_HOME
-    if ([string]::IsNullOrWhiteSpace($copilotHome)) { $copilotHome = Join-Path $env:USERPROFILE '.copilot' }
-    return Join-Path $copilotHome 'copilot-instructions.md'
-}
-
-function Resolve-CopilotJetBrainsGlobalInstructionsPath {
-    return Join-Path $env:LOCALAPPDATA 'github-copilot\intellij\global-copilot-instructions.md'
-}
-
 $GlobalPolicyResolvers = [ordered]@{
-    'copilot-jetbrains' = @{ Label = 'Copilot JetBrains'; Resolve = ${function:Resolve-CopilotJetBrainsGlobalInstructionsPath} }
-    'copilot-cli'       = @{ Label = 'Copilot CLI'; Resolve = ${function:Resolve-CopilotCliGlobalInstructionsPath} }
-    'claude-code'       = @{ Label = 'Claude Code'; Resolve = ${function:Resolve-ClaudeGlobalInstructionsPath} }
-    'codex'             = @{ Label = 'Codex'; Resolve = ${function:Resolve-CodexGlobalInstructionsPath} }
+    'claude-code' = @{ Label = 'Claude Code'; Resolve = ${function:Resolve-ClaudeGlobalInstructionsPath} }
+    'codex'       = @{ Label = 'Codex'; Resolve = ${function:Resolve-CodexGlobalInstructionsPath} }
 }
 
 function Get-GlobalPolicyBlock {
@@ -404,22 +347,17 @@ function Set-GlobalPolicy([string] $ClientKey, [string] $ConfigPath, [string] $L
     Write-Result "$Label : politique globale installée -> $ConfigPath"
 }
 
-function Get-JsonProbe([bool] $Installed, [string] $Label, [string] $ClientKey, [string] $ConfigFile, [string] $RootKey, [string] $Kind, [string[]] $LegacyRootKeys = @()) {
-    if (-not $Installed) { return New-Probe $false 'Absent' "$Label non installé" $ClientKey $ConfigFile $Kind $RootKey $LegacyRootKeys }
+function Get-JsonProbe([bool] $Installed, [string] $Label, [string] $ClientKey, [string] $ConfigFile, [string] $RootKey, [string] $Kind) {
+    if (-not $Installed) { return New-Probe $false 'Absent' "$Label non installé" $ClientKey $ConfigFile $Kind $RootKey }
     $snapshot = Read-JsonState $ConfigFile
-    if (-not $snapshot.Valid) { return New-Probe $true 'Invalid' "$Label : configuration JSON invalide — correction automatique désactivée" $ClientKey $ConfigFile $Kind $RootKey $LegacyRootKeys }
+    if (-not $snapshot.Valid) { return New-Probe $true 'Invalid' "$Label : configuration JSON invalide — correction automatique désactivée" $ClientKey $ConfigFile $Kind $RootKey }
     $data = $snapshot.Data
     if ((Get-PropertyExists $data $RootKey) -and (Get-PropertyExists $data.$RootKey $ServerName)) {
         $entry = $data.$RootKey.$ServerName
-        if (Test-JsonEntryExact $entry $Kind) { return New-Probe $true 'Integrated' "$Label : mcp-search-net déjà intégré et conforme à cette version" $ClientKey $ConfigFile $Kind $RootKey $LegacyRootKeys }
-        return New-Probe $true 'Drift' "$Label : mcp-search-net présent mais configuration différente — mise à jour proposée" $ClientKey $ConfigFile $Kind $RootKey $LegacyRootKeys
+        if (Test-JsonEntryExact $entry $Kind) { return New-Probe $true 'Integrated' "$Label : mcp-search-net déjà intégré et conforme à cette version" $ClientKey $ConfigFile $Kind $RootKey }
+        return New-Probe $true 'Drift' "$Label : mcp-search-net présent mais configuration différente — mise à jour proposée" $ClientKey $ConfigFile $Kind $RootKey
     }
-    foreach ($legacy in $LegacyRootKeys) {
-        if ((Get-PropertyExists $data $legacy) -and (Get-PropertyExists $data.$legacy $ServerName)) {
-            return New-Probe $true 'Drift' "$Label : mcp-search-net présent dans un emplacement obsolète — mise à jour proposée" $ClientKey $ConfigFile $Kind $RootKey $LegacyRootKeys
-        }
-    }
-    return New-Probe $true 'Missing' "$Label détecté — mcp-search-net non intégré" $ClientKey $ConfigFile $Kind $RootKey $LegacyRootKeys
+    return New-Probe $true 'Missing' "$Label détecté — mcp-search-net non intégré" $ClientKey $ConfigFile $Kind $RootKey
 }
 
 function Get-TomlSectionMap([string] $Text, [string] $Header) {
@@ -480,25 +418,17 @@ function Get-CodexProbe {
 }
 
 function Get-Probes {
-    $jbDir = Join-Path $env:LOCALAPPDATA 'github-copilot\intellij'
-    $copilotInstalled = $null -ne (Resolve-WorkingCopilotCommand)
     $desktopConfig = Resolve-ClaudeDesktopConfig
     $claudeExe = Resolve-ClaudeExe
 
-    $jbProbe = Get-JsonProbe (Test-Path -LiteralPath $jbDir -PathType Container) 'Copilot JetBrains' 'copilot-jetbrains' (Join-Path $jbDir 'mcp.json') 'servers' 'JetBrains' @('mcpServers')
-    $cliProbe = Get-JsonProbe $copilotInstalled 'GitHub Copilot CLI' 'copilot-cli' (Join-Path $env:USERPROFILE '.copilot\mcp-config.json') 'mcpServers' 'CopilotCli'
     $desktopProbe = Get-JsonProbe ($null -ne $desktopConfig) 'Claude Desktop' 'claude-desktop' ([string]$desktopConfig) 'mcpServers' 'ClaudeDesktop'
     $codeProbe = Get-JsonProbe ($null -ne $claudeExe) 'Claude Code CLI' 'claude-code' (Join-Path $env:USERPROFILE '.claude.json') 'mcpServers' 'ClaudeCode'
     $codexProbe = Get-CodexProbe
 
-    if ($jbProbe.Installed) { $jbProbe | Add-Member -NotePropertyName PolicyProbe -NotePropertyValue (Get-GlobalPolicyProbe 'copilot-jetbrains' (Resolve-CopilotJetBrainsGlobalInstructionsPath)) }
-    if ($cliProbe.Installed) { $cliProbe | Add-Member -NotePropertyName PolicyProbe -NotePropertyValue (Get-GlobalPolicyProbe 'copilot-cli' (Resolve-CopilotCliGlobalInstructionsPath)) }
     if ($codeProbe.Installed) { $codeProbe | Add-Member -NotePropertyName PolicyProbe -NotePropertyValue (Get-GlobalPolicyProbe 'claude-code' (Resolve-ClaudeGlobalInstructionsPath)) }
     if ($codexProbe.Installed) { $codexProbe | Add-Member -NotePropertyName PolicyProbe -NotePropertyValue (Get-GlobalPolicyProbe 'codex' (Resolve-CodexGlobalInstructionsPath)) }
 
     return [ordered]@{
-        CopilotJetBrains = $jbProbe
-        CopilotCli = $cliProbe
         ClaudeDesktop = $desktopProbe
         ClaudeCode = $codeProbe
         CodexDesktop = $codexProbe
@@ -541,9 +471,6 @@ function Set-JsonIntegration([object] $Probe) {
     if (-not $snapshot.Valid) { throw "Configuration JSON invalide '$($Probe.ConfigPath)' : $($snapshot.Error)" }
     $data = $snapshot.Data
     if (-not (Get-PropertyExists $data $Probe.RootKey)) { $data | Add-Member -NotePropertyName $Probe.RootKey -NotePropertyValue ([PSCustomObject]@{}) -Force }
-    foreach ($legacy in @($Probe.LegacyRootKeys)) {
-        if ((Get-PropertyExists $data $legacy) -and (Get-PropertyExists $data.$legacy $ServerName)) { $data.$legacy.PSObject.Properties.Remove($ServerName) }
-    }
     $expected = New-ExpectedEntry $Probe.Kind
     $data.$($Probe.RootKey) | Add-Member -NotePropertyName $ServerName -NotePropertyValue $expected -Force
     Backup-ClientConfig $Probe.ConfigPath
@@ -590,14 +517,14 @@ $probes = Get-Probes
 if ($Mode -eq 'Detect') {
     if ([string]::IsNullOrWhiteSpace($Out)) { throw '-Out est requis en mode Detect.' }
     $lines = New-Object System.Collections.Generic.List[string]
-    foreach ($section in @('CopilotJetBrains', 'CopilotCli', 'ClaudeDesktop', 'ClaudeCode', 'CodexDesktop')) { Write-IniSection $lines $section $probes[$section] }
+    foreach ($section in @('ClaudeDesktop', 'ClaudeCode', 'CodexDesktop')) { Write-IniSection $lines $section $probes[$section] }
     [System.IO.File]::WriteAllLines($Out, [string[]]$lines.ToArray(), [System.Text.Encoding]::Unicode)
     exit 0
 }
 
 if (-not [string]::IsNullOrWhiteSpace($LogPath)) { Remove-Item -LiteralPath $LogPath -Force -ErrorAction SilentlyContinue }
 $clientMap = @{
-    'copilot-jetbrains' = 'CopilotJetBrains'; 'copilot-cli' = 'CopilotCli'; 'claude-desktop' = 'ClaudeDesktop';
+    'claude-desktop' = 'ClaudeDesktop';
     'claude-code' = 'ClaudeCode'; 'codex' = 'CodexDesktop'
 }
 $selected = @($Clients -split ',' | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { $_ })

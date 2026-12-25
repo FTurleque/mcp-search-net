@@ -100,10 +100,8 @@ try {
     $McpExample = Get-Content -LiteralPath (Join-Path $InstallRoot 'mcp.json.example') -Raw | ConvertFrom-Json
     $McpServer = $McpExample.mcpServers.'mcp-search-net'
     if ($null -eq $McpServer -or
-        $McpServer.type -ne 'local' -or
+        $McpServer.type -ne 'stdio' -or
         $McpServer.command -ne 'cmd.exe' -or
-        $McpServer.tools.Count -ne 1 -or
-        $McpServer.tools[0] -ne '*' -or
         $McpServer.args[-1] -ne (Join-Path $InstallRoot 'bin\mcp-search-net.cmd') -or
         $McpServer.env.MCP_SEARCH_HOME -ne $InstallRoot -or
         $McpServer.env.MCP_CONFIG_PATH -ne (Join-Path $InstallRoot 'config\application.yml') -or

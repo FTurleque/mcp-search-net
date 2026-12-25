@@ -12,9 +12,8 @@ Depuis la clôture de l'issue #34 le 10 août 2026, le périmètre de certificat
 2. Claude Desktop ;
 3. Codex.
 
-GitHub Copilot CLI et IntelliJ IDEA + GitHub Copilot sont **hors périmètre de certification**. Leur
-compatibilité d'installation peut rester supportée pour les utilisateurs qui en ont besoin, mais
-aucun nouveau test Copilot n'est requis pour qualifier ou fermer #34.
+GitHub Copilot CLI et IntelliJ IDEA + GitHub Copilot ne sont pas des clients pris en charge :
+l'installateur ne les configure pas et retire les intégrations gérées qu'il y trouve.
 
 La certification finalisée ci-dessous est liée au runtime Windows 10 réellement installé :
 
@@ -65,9 +64,6 @@ humaine :
 - Claude Desktop via son `claude_desktop_config.json` et sa version locale ;
 - Codex via `codex --version`, `codex mcp list` et `%USERPROFILE%\.codex\config.toml` lorsque ces
   commandes sont disponibles.
-
-Le collecteur ne sonde plus GitHub Copilot CLI ni IntelliJ/GitHub Copilot. Le support d'installation
-Copilot reste séparé du périmètre de certification et n'est pas supprimé par cette décision.
 
 Depuis un checkout Windows du dépôt :
 

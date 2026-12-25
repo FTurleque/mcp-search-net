@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
@@ -39,7 +39,6 @@ interface Sandbox {
   readonly localAppData: string;
   readonly userProfile: string;
   readonly codexHome: string;
-  readonly copilotHome: string;
 }
 
 function createSandbox(prefix: string): Sandbox {
@@ -50,7 +49,6 @@ function createSandbox(prefix: string): Sandbox {
     localAppData: join(root, 'local'),
     userProfile: join(root, 'user'),
     codexHome: join(root, 'codex-home'),
-    copilotHome: join(root, 'copilot-home'),
   };
   mkdirSync(sandbox.userProfile, { recursive: true });
   mkdirSync(join(sandbox.installRoot, 'scripts'), { recursive: true });
@@ -87,7 +85,6 @@ function runConfigure(
         APPDATA: join(sandbox.localAppData, 'Roaming'),
         USERPROFILE: sandbox.userProfile,
         CODEX_HOME: '',
-        COPILOT_HOME: '',
         ...extraEnvironment,
       },
     },
@@ -102,8 +99,8 @@ function codexPath(sandbox: Sandbox, home?: string): string {
   return join(home ?? join(sandbox.userProfile, '.codex'), 'AGENTS.md');
 }
 
-function copilotCliPath(sandbox: Sandbox, home?: string): string {
-  return join(home ?? join(sandbox.userProfile, '.copilot'), 'copilot-instructions.md');
+function copilotCliPath(sandbox: Sandbox): string {
+  return join(sandbox.userProfile, '.copilot', 'copilot-instructions.md');
 }
 
 function jetbrainsPath(sandbox: Sandbox): string {
@@ -122,13 +119,10 @@ describe('global agent policy — static contract (source inspection)', () => {
     expect(installerBuilder).toContain("'scripts\\mcp-search-net-global-policy.md'");
   });
 
-  it('is exclusively USER-SCOPED: resolvers use only USERPROFILE/LOCALAPPDATA/CODEX_HOME/COPILOT_HOME', () => {
+  it('is exclusively USER-SCOPED: resolvers use only USERPROFILE/CODEX_HOME', () => {
     expect(configureSource).toContain('function Resolve-ClaudeGlobalInstructionsPath');
     expect(configureSource).toContain('function Resolve-CodexGlobalInstructionsPath');
-    expect(configureSource).toContain('function Resolve-CopilotCliGlobalInstructionsPath');
-    expect(configureSource).toContain('function Resolve-CopilotJetBrainsGlobalInstructionsPath');
     expect(configureSource).toContain('$env:CODEX_HOME');
-    expect(configureSource).toContain('$env:COPILOT_HOME');
 
     // Regression lock (mission invariant): the global policy must never be redirected toward
     // a repository-relative path. None of these must ever appear in configure-install.ps1.
@@ -145,7 +139,7 @@ describe('global agent policy — static contract (source inspection)', () => {
 
   it('never targets Claude Desktop for the global policy', () => {
     // Claude Desktop keeps only its existing MCP registration; the global policy block is
-    // wired solely for claude-code, codex, copilot-cli and copilot-jetbrains.
+    // wired solely for claude-code and codex.
     expect(configureSource).not.toContain("'claude-desktop:global-policy'");
   });
 
@@ -199,14 +193,8 @@ describe('global agent policy — repository isolation', () => {
           '-InstallRoot',
           sandbox.installRoot,
           '-FromInstaller',
-          // copilot-cli deliberately excluded: its MCP registration verification shells
-          // out to a real `copilot` executable if one is resolvable on PATH, which is
-          // fakeable neither here nor on CI runners (see the identical rationale on the
-          // "already-applied JSON client integration" test in windows-upgrade-contract.
-          // test.ts). copilot-cli's own global-policy resolver is covered separately by
-          // the dedicated "Copilot CLI" describe block below.
           '-Clients',
-          'claude-code,codex,copilot-jetbrains',
+          'claude-code,codex',
         ],
         {
           cwd: repoA,
@@ -218,7 +206,6 @@ describe('global agent policy — repository isolation', () => {
             APPDATA: join(sandbox.localAppData, 'Roaming'),
             USERPROFILE: sandbox.userProfile,
             CODEX_HOME: '',
-            COPILOT_HOME: '',
           },
         },
       );
@@ -514,7 +501,6 @@ describe('global agent policy — Codex', () => {
               APPDATA: join(sandbox.localAppData, 'Roaming'),
               USERPROFILE: sandbox.userProfile,
               CODEX_HOME: sandbox.codexHome,
-              COPILOT_HOME: '',
             },
           },
         );
@@ -528,94 +514,150 @@ describe('global agent policy — Codex', () => {
   );
 });
 
-describe('global agent policy — Copilot CLI', () => {
-  windowsRuntimeTest(
-    'resolves to %USERPROFILE%\\.copilot\\copilot-instructions.md when COPILOT_HOME is unset',
-    () => {
-      const sandbox = createSandbox('mcp-policy-copilot-cli-default-');
-      try {
-        runConfigure(sandbox, ['-FromInstaller', '-Clients', 'copilot-cli']);
-        // copilot-cli's *MCP registration* may report a partial failure in this sandbox (no real
-        // `copilot` executable on PATH), but the global policy file is independent of that and
-        // must still be written.
-        expect(existsSync(copilotCliPath(sandbox))).toBe(true);
-      } finally {
-        rmSync(sandbox.root, { recursive: true, force: true });
-      }
-    },
-  );
+describe('retired clients — GitHub Copilot', () => {
+  const retiredClients = ['copilot-jetbrains', 'copilot-cli'] as const;
 
-  windowsRuntimeTest(
-    'resolves to $COPILOT_HOME\\copilot-instructions.md when COPILOT_HOME is set',
-    () => {
-      const sandbox = createSandbox('mcp-policy-copilot-cli-home-');
-      mkdirSync(sandbox.copilotHome, { recursive: true });
-      try {
-        runConfigure(sandbox, ['-FromInstaller', '-Clients', 'copilot-cli'], {
-          COPILOT_HOME: sandbox.copilotHome,
-        });
-        expect(existsSync(copilotCliPath(sandbox, sandbox.copilotHome))).toBe(true);
-        expect(existsSync(copilotCliPath(sandbox))).toBe(false);
-      } finally {
-        rmSync(sandbox.root, { recursive: true, force: true });
-      }
-    },
-  );
-});
+  function retiredPaths(sandbox: Sandbox, client: (typeof retiredClients)[number]) {
+    return client === 'copilot-jetbrains'
+      ? {
+          rootKey: 'servers',
+          config: join(sandbox.localAppData, 'github-copilot', 'intellij', 'mcp.json'),
+          policy: jetbrainsPath(sandbox),
+        }
+      : {
+          rootKey: 'mcpServers',
+          config: join(sandbox.userProfile, '.copilot', 'mcp-config.json'),
+          policy: copilotCliPath(sandbox),
+        };
+  }
 
-describe('global agent policy — Copilot JetBrains', () => {
-  windowsRuntimeTest(
-    'installs into %LOCALAPPDATA%\\github-copilot\\intellij\\global-copilot-instructions.md',
-    () => {
-      const sandbox = createSandbox('mcp-policy-jetbrains-');
-      try {
-        const result = runConfigure(sandbox, ['-FromInstaller', '-Clients', 'copilot-jetbrains']);
-        expect(result.status).toBe(0);
-        expect(existsSync(jetbrainsPath(sandbox))).toBe(true);
-        const content = readFileSync(jetbrainsPath(sandbox), 'utf8');
-        expect(content).toContain(BEGIN_MARK);
-      } finally {
-        rmSync(sandbox.root, { recursive: true, force: true });
-      }
-    },
-  );
-
-  windowsRuntimeTest('never creates the repository-scoped .github/copilot-instructions.md', () => {
-    const sandbox = createSandbox('mcp-policy-jetbrains-no-repo-scoped-');
-    const repo = join(sandbox.root, 'application-d');
-    mkdirSync(join(repo, '.github'), { recursive: true });
-    try {
-      const result = spawnSync(
-        'powershell.exe',
-        [
-          '-NoProfile',
-          '-ExecutionPolicy',
-          'Bypass',
-          '-File',
-          configureScript,
-          '-InstallRoot',
-          sandbox.installRoot,
-          '-FromInstaller',
-          '-Clients',
-          'copilot-jetbrains',
-        ],
-        {
-          cwd: repo,
-          encoding: 'utf8',
-          windowsHide: true,
-          env: {
-            ...process.env,
-            LOCALAPPDATA: sandbox.localAppData,
-            APPDATA: join(sandbox.localAppData, 'Roaming'),
-            USERPROFILE: sandbox.userProfile,
-            CODEX_HOME: '',
-            COPILOT_HOME: '',
+  function seedRetiredClients(
+    sandbox: Sandbox,
+    options: { readonly ownership?: string; readonly entryFingerprint?: string } = {},
+  ): void {
+    const ownership = options.ownership ?? 'managed';
+    const block = `${BEGIN_MARK}\r\n\r\nmcp-search-net\r\n\r\n${END_MARK}`;
+    const ledger: Record<string, unknown> = {};
+    for (const client of retiredClients) {
+      const { rootKey, config, policy } = retiredPaths(sandbox, client);
+      mkdirSync(dirname(config), { recursive: true });
+      writeFileSync(
+        config,
+        JSON.stringify({
+          [rootKey]: {
+            'mcp-search-net': {
+              command: 'cmd.exe',
+              env: { MCP_SEARCH_HOME: sandbox.installRoot },
+            },
+            other: { command: 'other.exe' },
           },
-        },
+        }),
       );
+      writeFileSync(policy, `Consigne personnelle.\r\n\r\n${block}\r\n`);
+      ledger[`${client}:mcp-search-net`] = {
+        ownership,
+        state: 'applied',
+        configPath: config,
+        ...(options.entryFingerprint === undefined
+          ? {}
+          : { entryFingerprint: options.entryFingerprint }),
+      };
+      ledger[`${client}:global-policy`] = {
+        ownership,
+        state: 'applied',
+        configPath: policy,
+        entryFingerprint:
+          options.entryFingerprint ?? createHash('sha256').update(block, 'utf8').digest('hex'),
+      };
+    }
+    writeFileSync(
+      join(sandbox.installRoot, 'mcp-client-integrations.json'),
+      JSON.stringify(ledger),
+    );
+  }
+
+  function readLedger(sandbox: Sandbox): string {
+    const path = join(sandbox.installRoot, 'mcp-client-integrations.json');
+    return existsSync(path) ? readFileSync(path, 'utf8') : '';
+  }
+
+  for (const [label, args] of [
+    ['a configure run', ['-FromInstaller', '-Clients', 'codex']],
+    ['an uninstall', ['-Uninstall']],
+  ] as const)
+    windowsRuntimeTest(`withdraws managed entries and policies during ${label}`, () => {
+      const sandbox = createSandbox('mcp-retired-managed-');
+      try {
+        seedRetiredClients(sandbox);
+        const result = runConfigure(sandbox, args);
+        expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+        for (const client of retiredClients) {
+          const { rootKey, config, policy } = retiredPaths(sandbox, client);
+          const servers = (JSON.parse(readFileSync(config, 'utf8')) as Record<string, object>)[
+            rootKey
+          ];
+          expect(Object.keys(servers ?? {})).toEqual(['other']);
+          expect(readFileSync(policy, 'utf8').trim()).toBe('Consigne personnelle.');
+        }
+        expect(readLedger(sandbox)).not.toContain('copilot');
+      } finally {
+        rmSync(sandbox.root, { recursive: true, force: true });
+      }
+    });
+
+  for (const [label, options] of [
+    ['preexisting', { ownership: 'preexisting' }],
+    ['modified by the user', { entryFingerprint: '0'.repeat(64) }],
+  ] as const)
+    windowsRuntimeTest(`preserves entries and policies that are ${label}`, () => {
+      const sandbox = createSandbox('mcp-retired-preserved-');
+      try {
+        seedRetiredClients(sandbox, options);
+        const snapshot = () =>
+          retiredClients.flatMap((client) => {
+            const { config, policy } = retiredPaths(sandbox, client);
+            return [readFileSync(config, 'utf8'), readFileSync(policy, 'utf8')];
+          });
+        const before = snapshot();
+        const result = runConfigure(sandbox, ['-FromInstaller', '-Clients', 'codex']);
+        expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+        expect(snapshot()).toEqual(before);
+        expect(readLedger(sandbox)).not.toContain('copilot');
+      } finally {
+        rmSync(sandbox.root, { recursive: true, force: true });
+      }
+    });
+
+  windowsRuntimeTest('keeps upgrading when a retired client file is unreadable', () => {
+    const sandbox = createSandbox('mcp-retired-invalid-');
+    try {
+      seedRetiredClients(sandbox);
+      const { config } = retiredPaths(sandbox, 'copilot-cli');
+      writeFileSync(config, '{ invalid');
+      const result = runConfigure(sandbox, ['-FromInstaller', '-Clients', 'codex']);
+      expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
+      expect(readFileSync(config, 'utf8')).toBe('{ invalid');
+      expect(readLedger(sandbox)).toContain('copilot-cli:mcp-search-net');
+      expect(existsSync(codexPath(sandbox))).toBe(true);
+    } finally {
+      rmSync(sandbox.root, { recursive: true, force: true });
+    }
+  });
+
+  windowsRuntimeTest('writes nothing for a retired client requested explicitly', () => {
+    const sandbox = createSandbox('mcp-retired-requested-');
+    try {
+      const result = runConfigure(sandbox, [
+        '-FromInstaller',
+        '-Clients',
+        retiredClients.join(','),
+      ]);
       expect(result.status).toBe(0);
-      expect(existsSync(join(repo, '.github', 'copilot-instructions.md'))).toBe(false);
-      expect(existsSync(jetbrainsPath(sandbox))).toBe(true);
+      for (const client of retiredClients) {
+        const { config, policy } = retiredPaths(sandbox, client);
+        expect(existsSync(config)).toBe(false);
+        expect(existsSync(policy)).toBe(false);
+      }
     } finally {
       rmSync(sandbox.root, { recursive: true, force: true });
     }
@@ -689,7 +731,7 @@ describe('global agent policy — concurrency and crash recovery', () => {
 describe('global agent policy — sandboxed smoke isolation', () => {
   windowsRuntimeTest('never touches the real operator profile during a sandboxed run', () => {
     // This mirrors what the packaged release smoke tests must guarantee: pointing
-    // USERPROFILE/LOCALAPPDATA/CODEX_HOME/COPILOT_HOME at a sandbox is sufficient to fully
+    // USERPROFILE/LOCALAPPDATA/CODEX_HOME at a sandbox is sufficient to fully
     // redirect every global policy write away from the real profile, with no fallback to
     // process.env values read some other way.
     const sandbox = createSandbox('mcp-policy-sandbox-isolation-');
@@ -698,14 +740,7 @@ describe('global agent policy — sandboxed smoke isolation', () => {
       const realClaudeExistedBefore = existsSync(realClaude);
       const before = realClaudeExistedBefore ? readFileSync(realClaude, 'utf8') : null;
 
-      // copilot-cli excluded here too (see the repository-isolation test above): its MCP
-      // registration verification shells out to a real `copilot` executable if one is
-      // resolvable on PATH, which this sandbox cannot fake.
-      const result = runConfigure(sandbox, [
-        '-FromInstaller',
-        '-Clients',
-        'claude-code,codex,copilot-jetbrains',
-      ]);
+      const result = runConfigure(sandbox, ['-FromInstaller', '-Clients', 'claude-code,codex']);
       expect(result.status).toBe(0);
 
       const afterExists = existsSync(realClaude);

@@ -25,15 +25,9 @@ foreach ($path in $files) {
     }
 }
 
-# Copilot wiring remains supported for compatibility even though it is no longer
-# part of the native certification scope.
 $configure = Get-Content -LiteralPath 'packaging\windows\configure-install.ps1' -Raw
 if ($configure -notmatch "'add-json', '--scope', 'user'") { throw 'Claude Code add-json user-scope wiring is missing.' }
-if (-not $configure.Contains("'.copilot\mcp-config.json'")) { throw 'Copilot CLI compatibility config path is missing.' }
-if ($configure -notmatch '\$CopilotCliEntry') { throw 'Copilot CLI compatibility JSON entry is missing.' }
-if ($configure -match '\$copilotAddArgs') { throw 'Legacy Copilot CLI mcp add wiring must not return.' }
 if ($configure -match '\$claudeAddArgs') { throw 'Legacy Claude Code mcp add wiring must not return.' }
-if ($configure -notmatch "'mcp', 'get', 'mcp-search-net', '--json'") { throw 'Copilot CLI compatibility post-write verification is missing.' }
 if ($configure -notmatch 'Test-NativeServerOutput') { throw 'Native server verification is missing.' }
 
 if ($configure -notmatch 'function\s+New-ManagedClientEnv') { throw 'Managed client environment helper is missing.' }
@@ -56,11 +50,11 @@ $managedEnvUses = $managedEnvDirectUses + $managedEnvSharedUses
 if ($managedEnvDirectUses -lt 1) {
     throw "Expected at least one direct confined stdio env use, got $managedEnvDirectUses."
 }
-if ($managedEnvSharedUses -lt 4) {
-    throw "Expected at least four shared confined stdio env uses for supported integrations, got $managedEnvSharedUses."
+if ($managedEnvSharedUses -lt 2) {
+    throw "Expected at least two shared confined stdio env uses for supported integrations, got $managedEnvSharedUses."
 }
-if ($managedEnvUses -lt 5) {
-    throw "Expected at least five confined stdio env uses for supported integrations, got $managedEnvUses."
+if ($managedEnvUses -lt 3) {
+    throw "Expected at least three confined stdio env uses for supported integrations, got $managedEnvUses."
 }
 
 if ($configure -match '\$listed\s+-and\s+\$alreadyManaged') {
