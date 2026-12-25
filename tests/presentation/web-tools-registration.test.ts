@@ -8,6 +8,8 @@ import { describe, expect, it } from 'vitest';
 
 import { DisabledCacheRepository } from '../../src/application/ports/cache-repository.js';
 import { FetchUrl } from '../../src/application/use-cases/fetch-url.js';
+import { ListCatalogDocuments } from '../../src/application/use-cases/list-catalog-documents.js';
+import { ReadCatalogSection } from '../../src/application/use-cases/read-catalog-section.js';
 import { ListSearchHistory } from '../../src/application/use-cases/list-search-history.js';
 import { SearchWeb } from '../../src/application/use-cases/search-web.js';
 import { TrackedSearchCatalogDocuments } from '../../src/application/use-cases/tracked-search-catalog-documents.js';
@@ -105,6 +107,8 @@ describe('web tools (search_web, fetch_url) through the real MCP server', () => 
       searchWeb,
       fetchUrl,
       catalogRepository,
+      listCatalogDocuments: new ListCatalogDocuments(catalogRepository),
+      readCatalogSection: new ReadCatalogSection(catalogRepository),
       searchCatalogDocuments,
       listSearchHistory,
       config: loaded.application,

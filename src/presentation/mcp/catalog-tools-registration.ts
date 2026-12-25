@@ -1,20 +1,23 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod/v4';
 
-import {
-  MAX_CATALOG_PAGE_OFFSET,
-  type CatalogRepository,
-} from '../../application/ports/catalog-repository.js';
+import { MAX_CATALOG_PAGE_OFFSET } from '../../application/ports/catalog-repository.js';
 import type { Logger } from '../../application/ports/logger.js';
+import type {
+  ListCatalogDocuments,
+  ListCatalogDocumentsOutput,
+} from '../../application/use-cases/list-catalog-documents.js';
+import type {
+  ReadCatalogSection,
+  ReadCatalogSectionOutput,
+} from '../../application/use-cases/read-catalog-section.js';
 import type {
   SearchCatalogDocumentsInput,
   SearchCatalogDocumentsOutput,
 } from '../../application/use-cases/search-catalog-documents.js';
-import { InvalidArgumentError, ResponseTooLargeError } from '../../domain/errors/domain-errors.js';
-import type { CatalogDocument } from '../../domain/models/catalog.js';
+import { InvalidArgumentError } from '../../domain/errors/domain-errors.js';
 import type { ToolResponse, ToolWarningDescriptor } from '../../domain/models/tool-response.js';
 import {
-  countUnicodeCharacters,
   MAX_EXTERNAL_DOCUMENT_PUBLIC_ID_CHARACTERS,
   MAX_EXTERNAL_HEADING_CHARACTERS,
   MAX_EXTERNAL_HEADING_PATH_CHARACTERS,
@@ -38,15 +41,14 @@ export interface SearchCatalogDocumentsExecutor {
 }
 
 export interface CatalogToolsDependencies {
-  readonly catalogRepository: CatalogRepository;
+  readonly listCatalogDocuments: ListCatalogDocuments;
+  readonly readCatalogSection: ReadCatalogSection;
   readonly searchCatalogDocuments: SearchCatalogDocumentsExecutor;
   readonly config: McpPresentationConfig;
   readonly logger: Logger;
 }
 
 type SearchDocsData = Omit<SearchCatalogDocumentsOutput, 'schemaVersion'>;
-
-const MAX_LIST_DOCS_DATA_CHARACTERS = 20_000;
 
 const compactDocumentSchema = z
   .object({
@@ -85,8 +87,6 @@ const listDocsDataSchema = z
 
 const listDocsOutputSchema = createToolResponseSchema('list_docs', listDocsDataSchema);
 
-type ListDocsData = z.infer<typeof listDocsDataSchema>;
-
 const readDocSectionInputSchema = z
   .object({
     sectionId: z.number().int().positive(),
@@ -121,8 +121,6 @@ const readDocSectionOutputSchema = createToolResponseSchema(
   'read_doc_section',
   readDocSectionDataSchema,
 );
-
-type ReadDocSectionData = z.infer<typeof readDocSectionDataSchema>;
 
 export function registerCatalogTools(
   server: McpServer,
@@ -202,7 +200,7 @@ export function registerCatalogTools(
         tool: 'list_docs',
         logger: dependencies.logger,
         execute: async () => {
-          const data = await listDocs(dependencies.catalogRepository, input);
+          const data = await dependencies.listCatalogDocuments.execute(input);
           return {
             status: 'success',
             warnings: [],
@@ -239,7 +237,7 @@ export function registerCatalogTools(
         tool: 'read_doc_section',
         logger: dependencies.logger,
         execute: async () => {
-          const data = await readDocSection(dependencies.catalogRepository, input);
+          const data = await dependencies.readCatalogSection.execute(input);
           return {
             status: 'success',
             warnings: data.found
@@ -278,7 +276,7 @@ function formatSearchDocsText(response: ToolResponse<SearchDocsData>): string {
   return lines.join('\n');
 }
 
-function formatListDocsText(response: ToolResponse<ListDocsData>): string {
+function formatListDocsText(response: ToolResponse<ListCatalogDocumentsOutput>): string {
   const lines = [
     `list_docs ${response.status}: ${response.data.count}/${response.data.total} document(s)`,
     `offset=${response.data.offset} limit=${response.data.limit} nextOffset=${response.data.nextOffset ?? 'none'} truncated=${response.data.truncated}`,
@@ -293,7 +291,7 @@ function formatListDocsText(response: ToolResponse<ListDocsData>): string {
   return lines.join('\n');
 }
 
-function formatReadDocSectionText(response: ToolResponse<ReadDocSectionData>): string {
+function formatReadDocSectionText(response: ToolResponse<ReadCatalogSectionOutput>): string {
   if (!response.data.found || response.data.document === null) {
     return `read_doc_section ${response.status}: no section found for ${response.data.sectionId}`;
   }
@@ -320,147 +318,6 @@ function toSearchDocsData(
   };
 }
 
-async function listDocs(
-  repository: CatalogRepository,
-  input: z.infer<typeof listDocsInputSchema>,
-): Promise<ListDocsData> {
-  const page = await repository.listDocumentsPage({
-    offset: input.offset,
-    limit: input.limit,
-    ...(input.sourceKey === undefined ? {} : { sourceKey: input.sourceKey }),
-    ...(input.language === undefined ? {} : { language: input.language }),
-    ...(input.status === undefined ? {} : { status: input.status }),
-  });
-  const budgeted = applyListDocsBudget(
-    page.items.map(({ source, document }) => toCompactDocument(document, source.sourceKey)),
-    page.offset,
-    page.limit,
-    page.total,
-  );
-  return {
-    count: budgeted.documents.length,
-    total: page.total,
-    offset: page.offset,
-    limit: page.limit,
-    nextOffset: budgeted.nextOffset,
-    truncated: budgeted.truncated,
-    documents: budgeted.documents,
-  };
-}
-
-async function readDocSection(
-  repository: CatalogRepository,
-  input: z.infer<typeof readDocSectionInputSchema>,
-): Promise<ReadDocSectionData> {
-  const entry = await repository.getCurrentDocumentSectionById(input.sectionId);
-  if (entry === undefined) {
-    return {
-      sectionId: input.sectionId,
-      found: false,
-      truncated: false,
-      characterCount: 0,
-      document: null,
-      heading: null,
-      headingPath: null,
-      content: '',
-    };
-  }
-  const content = truncateUnicode(entry.section.content, input.maxCharacters);
-  const publicId = boundedNonEmpty(
-    entry.document.publicId,
-    MAX_EXTERNAL_DOCUMENT_PUBLIC_ID_CHARACTERS,
-    `document-${entry.document.id}`,
-  );
-  return {
-    sectionId: input.sectionId,
-    found: true,
-    truncated: countUnicodeCharacters(content) < countUnicodeCharacters(entry.section.content),
-    characterCount: countUnicodeCharacters(content),
-    document: {
-      id: entry.document.id,
-      publicId,
-      sourceKey: boundedNonEmpty(
-        entry.source.sourceKey,
-        MAX_EXTERNAL_SOURCE_KEY_CHARACTERS,
-        'catalog',
-      ),
-      title: boundedNonEmpty(entry.document.title, MAX_EXTERNAL_TITLE_CHARACTERS, publicId),
-      url: entry.document.canonicalUrl,
-    },
-    heading:
-      entry.section.heading === undefined
-        ? null
-        : truncateUnicode(entry.section.heading, MAX_EXTERNAL_HEADING_CHARACTERS),
-    headingPath:
-      entry.section.headingPath === undefined
-        ? null
-        : truncateUnicode(entry.section.headingPath, MAX_EXTERNAL_HEADING_PATH_CHARACTERS),
-    content,
-  };
-}
-
-function toCompactDocument(document: CatalogDocument, sourceKey: string) {
-  const publicId = boundedNonEmpty(
-    document.publicId,
-    MAX_EXTERNAL_DOCUMENT_PUBLIC_ID_CHARACTERS,
-    `document-${document.id}`,
-  );
-  return {
-    id: document.id,
-    publicId,
-    sourceKey: boundedNonEmpty(sourceKey, MAX_EXTERNAL_SOURCE_KEY_CHARACTERS, 'catalog'),
-    title: boundedNonEmpty(document.title, MAX_EXTERNAL_TITLE_CHARACTERS, publicId),
-    url: document.canonicalUrl,
-    language: boundedNonEmpty(document.language, MAX_EXTERNAL_LANGUAGE_CHARACTERS, 'und'),
-    status: document.status,
-    currentVersionId: document.currentVersionId ?? null,
-  };
-}
-
-function applyListDocsBudget(
-  documents: readonly ReturnType<typeof toCompactDocument>[],
-  offset: number,
-  limit: number,
-  total: number,
-): {
-  readonly documents: ReturnType<typeof toCompactDocument>[];
-  readonly nextOffset: number | null;
-  readonly truncated: boolean;
-} {
-  const accepted: ReturnType<typeof toCompactDocument>[] = [];
-  for (const document of documents) {
-    const candidate = [...accepted, document];
-    const candidateNextOffset =
-      offset + candidate.length < total ? offset + candidate.length : null;
-    const candidateLength = countUnicodeCharacters(
-      JSON.stringify({
-        count: candidate.length,
-        total,
-        offset,
-        limit,
-        nextOffset: candidateNextOffset,
-        truncated: candidate.length < documents.length,
-        documents: candidate,
-      }),
-    );
-    if (candidateLength > MAX_LIST_DOCS_DATA_CHARACTERS) {
-      if (accepted.length === 0) {
-        throw new ResponseTooLargeError(
-          'One catalog document exceeds the list_docs response budget',
-        );
-      }
-      break;
-    }
-    accepted.push(document);
-  }
-  const nextOffset = offset + accepted.length < total ? offset + accepted.length : null;
-  return {
-    documents: accepted,
-    nextOffset,
-    truncated: accepted.length < documents.length,
-  };
-}
-
 function searchDocsWarnings(data: SearchDocsData): readonly ToolWarningDescriptor[] {
   if (data.resultCount > 0) return [];
   return [
@@ -469,9 +326,4 @@ function searchDocsWarnings(data: SearchDocsData): readonly ToolWarningDescripto
       message: 'No catalog document matched the query',
     },
   ];
-}
-
-function boundedNonEmpty(value: string, maximumCharacters: number, fallback: string): string {
-  const trimmed = value.trim();
-  return truncateUnicode(trimmed === '' ? fallback : trimmed, maximumCharacters);
 }

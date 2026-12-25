@@ -4,6 +4,7 @@ import type {
   CatalogDocumentSearchResult,
 } from '../../domain/models/catalog.js';
 import {
+  boundedNonEmpty,
   MAX_EXTERNAL_ANCHOR_CHARACTERS,
   MAX_EXTERNAL_DOCUMENT_PUBLIC_ID_CHARACTERS,
   MAX_EXTERNAL_HEADING_CHARACTERS,
@@ -108,9 +109,4 @@ function toOutputItem(result: CatalogDocumentSearchResult): SearchCatalogDocumen
     snippet: result.snippet,
     score: result.score,
   };
-}
-
-function boundedNonEmpty(value: string, maximumCharacters: number, fallback: string): string {
-  const trimmed = value.trim();
-  return truncateUnicode(trimmed === '' ? fallback : trimmed, maximumCharacters);
 }

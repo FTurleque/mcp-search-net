@@ -34,3 +34,13 @@ export function truncateUnicode(value: string, maxCharacters: number): string {
     .join('')
     .trimEnd()}…`;
 }
+
+/** Trimmed and bounded text, or the bounded fallback when nothing is left. */
+export function boundedNonEmpty(
+  value: string,
+  maximumCharacters: number,
+  fallback: string,
+): string {
+  const trimmed = value.trim();
+  return truncateUnicode(trimmed === '' ? fallback : trimmed, maximumCharacters);
+}
