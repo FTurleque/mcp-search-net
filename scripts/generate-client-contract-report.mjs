@@ -118,7 +118,7 @@ try {
     generatedAt: new Date().toISOString(),
     referenceClient: {
       implementation: '@modelcontextprotocol/sdk Client + StdioClientTransport',
-      sdkVersion: '1.30.0',
+      sdkVersion: '1.32.3',
       transport: 'stdio',
       nativeThirdPartyClientCertification: false,
     },

@@ -87,7 +87,7 @@ de cette politique.
 
 ## Supply chain
 
-Le SDK MCP est fixé exactement à `@modelcontextprotocol/sdk@1.30.0`, les transitives corrigées sont
+Le SDK MCP est fixé exactement à `@modelcontextprotocol/sdk@1.32.3`, les transitives corrigées sont
 verrouillées et les images OCI sont référencées par digest. Le runtime de référence est Node.js
 `24.18.0` pour le développement qualifié, la CI, Docker, le relais loopback et le bundle Windows.
 

@@ -16,7 +16,7 @@ Les ADR décrivent les décisions structurantes du projet. Leur statut `Accepté
 | [010](ADR-010-v2-sqlite-fts5.md)              | Préparer la V2 avec SQLite FTS5                         |
 | [011](ADR-011-v1-v2-boundary.md)              | Figer la frontière V1/V2 et les contrats publics        |
 | [012](ADR-012-migration-sdk-mcp-v2.md)        | Historique du gel SDK 1.x pendant la V1                 |
-| [013](ADR-013-sdk-mcp-v2-start-decision.md)   | Conserver le SDK 1.x, actuellement épinglé en `1.30.0`  |
+| [013](ADR-013-sdk-mcp-v2-start-decision.md)   | Conserver le SDK 1.x, actuellement épinglé en `1.32.3`  |
 | [014](ADR-014-catalog-db-isolation.md)        | Isoler le catalogue V2 dans `catalog.db`                |
 | [015](ADR-015-fts5-contentless-delete.md)     | Utiliser FTS5 `contentless-delete` comme index dérivé   |
 | [016](ADR-016-mcp-v2-tools-resources.md)      | Exposer cinq outils et des resources MCP bornées        |

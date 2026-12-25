@@ -15,7 +15,7 @@ const compose = readText('compose.yaml');
 const composeHybrid = readText('compose.hybrid.yaml');
 
 const expected = {
-  sdk: '1.30.0',
+  sdk: '1.32.3',
   betterSqlite3: '13.0.3',
   nodeDockerImage: 'node@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d',
   nodeRelayImage:
@@ -31,12 +31,12 @@ const expected = {
     'fsevents@2.3.3': true,
   },
   overrides: {
-    '@hono/node-server': '2.1.0',
-    'fast-uri': '3.1.5',
-    hono: '4.12.34',
+    '@hono/node-server': '2.1.13',
+    'fast-uri': '3.1.9',
+    hono: '4.13.28',
   },
   developmentOverrides: {
-    'brace-expansion': '5.0.9',
+    'brace-expansion': '5.1.6',
     postcss: '8.5.25',
   },
 };
