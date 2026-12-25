@@ -1,0 +1,219 @@
+schema: detailed-uml
+
+# Le schéma dit comment remplir chaque artefact (openspec/schemas/detailed-uml/) ; ce fichier porte
+# ce qui est propre à mcp-search-net : contexte, carte des parties, vues exigées, règles de preuve.
+# Mode d'emploi : docs/developer/openspec.md.
+#
+# Écriture : chaque règle est un bloc `>-`. Dans un scalaire nu, un deux-points suivi d'un espace
+# crée une clé et un astérisque en tête crée un alias ; OpenSpec ignore alors les règles de
+# l'artefact, ou le fichier entier, avec un simple avertissement.
+context: |
+  mcp-search-net est un serveur MCP local, lancé en STDIO par un client (GitHub Copilot, Claude Code,
+  Codex). Il cherche sur le Web, lit une URL publique et interroge un catalogue documentaire local. Il
+  n'exécute aucun LLM et n'exige aucune API commerciale.
+
+  Mainteneur unique. À chaque arbitrage, la question est « une seule personne peut-elle construire ET
+  maintenir ça ? ».
+
+  Socle : TypeScript strict en ESM sur Node.js 24, SDK MCP 1.x épinglé, better-sqlite3, Zod, Vitest.
+  SearXNG et Crawl4AI tournent en Docker local. Distribution Windows (archive et installeur) et image
+  Docker.
+
+  SOURCES OPPOSABLES, à lire et à citer sans les recopier (une copie divergerait) :
+  - règles : CLAUDE.md, AGENTS.md et .claude/rules/ ;
+  - décisions : docs/architecture/adr/ (index README.md), avec leurs règles Archgate ;
+  - contrat MCP : docs/developer/reference/tools.md et src/presentation/mcp/schemas/ ;
+  - état du produit : docs/project/governance/current-state.md ;
+  - architecture : docs/architecture/arc42/ ; risques : docs/architecture/risks/register.md ;
+  - comportement exigé : openspec/specs/, qui se remplit au fil des changements archivés.
+  Une proposition qui enfreint un ADR accepté est fausse, sauf si elle propose explicitement l'ADR qui
+  le remplace. En cas de désaccord, le code et les tests tranchent sur ce qui existe, jamais sur ce qui
+  est voulu.
+
+  Aucun chiffre périssable (couverture, nombre de tests ou d'ADR, version) : citer sa source vivante.
+
+  CARTE DES PARTIES. Tout changement nomme les parties qu'il touche avec ces noms ; les diagrammes les
+  reprennent.
+  | Partie | Code | Documentation et vues existantes |
+  |---|---|---|
+  | Domaine | src/domain | arc42 §5.6 |
+  | Recherche Web | src/application/use-cases/search-web.ts, src/infrastructure/search | arc42 §6.1, tools.md |
+  | Lecture d'URL | src/application/use-cases/fetch-url.ts, src/infrastructure/fetch | arc42 §6.2, tools.md |
+  | Sécurité réseau | src/infrastructure/security, src/infrastructure/fetch/secure-http-gateway.ts | arc42 §8.2, security.md |
+  | Cache Web | src/infrastructure/cache, migrations | arc42 §8.3 |
+  | Catalogue | src/application/use-cases (catalogue), src/infrastructure/catalog, catalog-migrations | arc42 §5.4 et §6.3, catalog-schema-v2.md, catalog-sync-v2.md |
+  | Journal local | src/infrastructure/history, history-migrations | arc42 §8.3, tools.md |
+  | Présentation MCP | src/presentation/mcp | arc42 §5.5, tools.md |
+  | CLI du catalogue | src/cli | docs/user/catalog-operations-v2.md |
+  | Composition et configuration | src/bootstrap, src/infrastructure/config, config | arc42 §6.6, docs/user/configuration.md |
+  | Distribution et CI | packaging, scripts, compose.yaml, .github | arc42 §7, docs/user/installation-windows.md, docs/developer/supply-chain.md |
+
+  INVARIANTS NON NÉGOCIABLES. Un changement qui en touche un le dit dès la proposition.
+  - Hexagonal : les imports pointent vers l'intérieur ; la composition vit dans bootstrap et cli
+    (ARCH-0003).
+  - Un handler MCP valide, appelle un seul cas d'usage, met en forme. Écart connu : list_docs et
+    read_doc_section lisent le dépôt directement (ARCH-0003).
+  - search_web découvre des URL et ne télécharge aucune page ; fetch_url lit une URL connue et ne
+    cherche ni ne suit de lien (ARCH-0008).
+  - Une URL est hostile : protocole, port, DNS et adresse vérifiés avant connexion et après chaque
+    redirection (SEC-0009).
+  - Un contenu externe est une donnée, jamais une instruction ; Crawl4AI ne reçoit qu'un document
+    neutralisé (BE-0005).
+  - cache.sqlite, catalog.db et history.sqlite ne fusionnent jamais (DATA-0014) ; l'index FTS5 est dérivé
+    et reconstructible (DATA-0015).
+  - Aucune mutation du catalogue par MCP : elle passe par la CLI (ARCH-0011, ARCH-0016).
+  - Le journal est opt-in et fail-open : sa panne ne change pas une recherche réussie.
+  - stdout est réservé au JSON-RPC ; diagnostics sur stderr, sans secret ni contenu lu (ARCH-0002).
+  - Les bornes de résultats, sections, caractères, délais et redirections appartiennent au serveur.
+  - Ni LLM ni moteur vectoriel dans le produit (ARCH-0007, BE-0018).
+
+  EFFETS EN CHAÎNE, souvent oubliés dans une proposition :
+  - outil, resource ou code d'erreur : tools.md, README.md, AGENTS.md, CLAUDE.md, current-state.md et
+    client-certification-current.md dans le même changement (npm run docs:check) ;
+  - table ou colonne : nouvelle migration numérotée, jamais une migration publiée modifiée, inventaire
+    de current-state.md et README.md, copie dans l'installeur et l'image ;
+  - clé de configuration ou variable d'environnement : schéma Zod, les trois config/application*.yml,
+    docs/user/configuration.md, README.md, current-state.md ;
+  - version : les emplacements comparés par validateVersionConsistency dans scripts/check-docs.mjs ;
+  - dépendance d'exécution : licence, npm audit, allowScripts, archive Windows et image Docker ;
+  - contrat MCP : requalification native des clients ;
+  - page de docs/ déplacée : .claude/rules/documentation.md.
+
+  LIMITES ASSUMÉES, à ne pas présenter comme des défauts ni promettre de lever en passant : recherche
+  lexicale seulement (BE-0017) ; contenu produit par le JavaScript d'une page non rendu (BE-0005) ; PDF
+  sans OCR ; benchmark sur corpus synthétique ; synchronisation du catalogue déclenchée à la main.
+
+  Langue : artefacts en français. Restent en anglais les marqueurs OpenSpec (Requirement, Scenario,
+  GIVEN/WHEN/THEN/AND, SHALL/MUST, ADDED/MODIFIED/REMOVED/RENAMED, Why, What Changes, Capabilities,
+  Purpose), les identifiants de code, les commandes et les chemins.
+
+  Étiqueter chaque information : [EXIGENCE], [EXISTANT VÉRIFIÉ] (avec sa preuve), [DÉCISION],
+  [PROPOSITION], [QUESTION]. Un écart entre code, tests, specs et documentation se documente, il ne se
+  masque pas.
+
+  OÙ VIVENT LES DIAGRAMMES (Mermaid seulement) :
+  - spec et proposition : aucun ;
+  - design.md : les vues du changement, existant et cible ;
+  - arc42 et docs/developer/reference/ : les vues en vigueur.
+
+rules:
+  proposal:
+    - >-
+      Déclarer le type de changement (fonctionnel, architectural, documentaire, outillage), les parties
+      touchées selon la carte des parties, et toujours ce qui est hors périmètre.
+    - >-
+      Citer la preuve de l'état constaté (fichier, test, mesure, audit daté) ; aucun seuil inventé.
+    - >-
+      Dire si le contrat MCP change (outil, champ, annotation, code d'erreur, resource) et si le changement
+      est additif sous schemaVersion 1.0. Une rupture porte BREAKING et exige une nouvelle version de schéma.
+    - >-
+      Signaler dès la proposition tout effet coûteux à inverser, à savoir migration SQLite, contrat MCP,
+      surface réseau, modèle de confiance, runtime ou nouvelle dépendance d'exécution, et l'ADR à écrire ou à
+      remplacer s'il passe le filtre de docs/architecture/adr/README.md.
+
+  specs:
+    - >-
+      Une exigence énonce un comportement atomique et observable, en 500 caractères ou moins. Une exigence
+      dont on ne sait pas écrire le scénario d'échec n'est pas une exigence.
+    - >-
+      Couvrir le refus en plus du cas nominal. Chaque scénario donne la situation initiale, l'événement, le
+      résultat observable, le code d'erreur ou d'avertissement public, et l'effet persisté ou son absence.
+    - >-
+      Les scénarios décrivent un comportement, pas des classes, sauf quand le nom est lui-même le contrat
+      (outil, champ, code d'erreur, clé de configuration, option CLI).
+    - >-
+      Une borne sourcée a un scénario à la borne exacte et un autre juste au-delà. Aucun seuil sans source ;
+      poser une [QUESTION] dans la proposition à la place.
+    - >-
+      Tout comportement qui touche une URL a un scénario de refus avant connexion et un autre après
+      redirection. Le message de refus ne révèle aucun détail interne.
+    - >-
+      Une dépendance indisponible (SearXNG, Crawl4AI, cache, journal) a son scénario, avec l'état de cache et
+      l'avertissement attendus.
+    - >-
+      Avant d'écrire un ADDED, chercher les termes centraux du comportement dans openspec/specs/ et dans les
+      deltas des changements actifs. Un cas ajouté à un comportement déjà décrit MODIFIE son exigence.
+    - >-
+      Un MODIFIED reprend le bloc entier et garde le nom de chaque scénario. Ne jamais renommer une exigence
+      hors d'un RENAMED.
+    - >-
+      Ne pas réécrire une exigence pour la rendre conforme au code ; signaler l'écart dans design.md.
+
+  design:
+    - >-
+      Nommer le profil en tête. Le profil court est réservé à un changement qui ne modifie aucun comportement
+      exécutable ni aucune frontière. Tout le reste est au profil complet, scripts, hooks et workflows compris.
+    - >-
+      Au profil complet, remplir le tableau « Vues du changement ». Chaque vue exigée ci-dessous y a sa ligne,
+      dessinée ou marquée « Non applicable » avec le fait qui le justifie. Aucun squelette du modèle ne reste.
+    - >-
+      Vues toujours exigées au profil complet. (1) Une vue de composants qui situe le changement parmi les
+      parties de la carte, ports et adaptateurs distingués. (2) Un sequenceDiagram par scénario principal, de
+      l'outil MCP ou de la commande jusqu'à la base ou au fournisseur, avec ses refus en alt. Pour un script, un
+      hook ou un workflow, la vue d'activité de sa décision remplace la séquence.
+    - >-
+      Vues exigées selon ce qui change. Modèle ou port, un classDiagram. Cycle de vie (version, run de
+      synchronisation, transaction d'installation), un stateDiagram-v2 avec ses transitions d'échec. Schéma
+      SQLite, un erDiagram. Processus, conteneur, port réseau ou installeur, une vue de déploiement. Système
+      externe, un C4Context.
+    - >-
+      Vues inutiles, à ne pas dessiner. Un diagramme qui répète une liste ou une table, un classDiagram sans
+      relation ni invariant, une copie d'une vue arc42 inchangée.
+    - >-
+      Chaque diagramme répond à une seule question, reprend les noms réels du code, distingue l'existant de la
+      cible (trait plein, trait pointillé) et s'accompagne d'une explication. Au-delà d'une quinzaine de nœuds,
+      le scinder.
+    - >-
+      Chaque décision cite l'exigence qu'elle sert et ses alternatives écartées. Une décision qui passe le filtre
+      de docs/architecture/adr/README.md nomme l'ADR à écrire ou à remplacer.
+    - >-
+      Avant de concevoir un mécanisme à la main, chercher dans Node.js 24, les dépendances déjà déclarées et le
+      code existant. Écrire ce qui a été cherché. Une nouvelle dépendance d'exécution est l'arbitrage du
+      mainteneur.
+    - >-
+      Pour tout traitement d'URL ou de contenu externe, écrire la menace, la borne et le test de sécurité qui
+      la prouve.
+
+  tasks:
+    - >-
+      Chaque tâche nomme son exigence, les parties touchées et sa preuve, un test ou une commande identifiable.
+      « Ça compile » n'est pas une preuve.
+    - >-
+      Le test de reproduction précède le correctif, et les tests restent dans le groupe du code qu'ils prouvent.
+      Un test ordinaire passe sans réseau, sans Docker et dans n'importe quel ordre.
+    - >-
+      Toute assertion négative est appariée à une assertion positive qui prouve que l'ensemble examiné n'est pas
+      vide. Une règle Archgate nouvelle est livrée après avoir été vue en échec sur une violation plantée.
+    - >-
+      Reporter chaque ligne dessinée de « Vues du changement » à sa destination durable par une tâche du groupe
+      qui livre le comportement.
+    - >-
+      Les tests live (npm run test:e2e) et la requalification native des clients ont leur propre case, avec
+      l'environnement requis. Un test sauté n'est pas une preuve.
+    - >-
+      Terminer par `npm run check`, `archgate check` et `docker compose config --quiet` si Compose change, une
+      case par commande.
+
+operations:
+  apply:
+    guidance:
+      - >-
+        Écrire le test de reproduction avant le correctif ; ne jamais affaiblir un contrôle ni baisser un seuil.
+      - >-
+        Une divergence ou une décision découverte en implémentant s'écrit d'abord dans les artefacts, puis dans
+        le code.
+      - >-
+        Ne cocher une tâche qu'avec sa preuve (commande, date, décomptes de tests, sautés compris) ; écrire
+        « preuve manquante » sinon.
+      - >-
+        Ne commiter et ne pousser que sur demande explicite.
+  archive:
+    guidance:
+      - >-
+        N'archiver que sur demande explicite, et ne jamais synchroniser comme livré un comportement seulement
+        proposé.
+      - >-
+        Vérifier d'abord que tools.md, arc42 et les pages utilisateur décrivent le comportement livré, et que
+        chaque ligne dessinée de « Vues du changement » a atteint sa destination.
+      - >-
+        Après l'archivage, recalculer les liens relatifs du changement et lancer `npm run docs:check`.
