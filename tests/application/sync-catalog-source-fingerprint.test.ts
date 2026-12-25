@@ -154,9 +154,8 @@ class SourceStateFetcher implements ContentFetcher {
 
   public async fetch(
     request: ContentFetchRequest,
-    context?: ContentFetchContext,
+    _context?: ContentFetchContext,
   ): Promise<ContentFetchResult> {
-    void context;
     this.calls += 1;
     return fetchedContent(request.url.value);
   }

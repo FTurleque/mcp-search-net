@@ -15,7 +15,7 @@
 | CT-05 | Le module système est **ESM NodeNext** ; pas de CommonJS.                                                                                           | **Imposée** | `tsconfig.build.json`                           |
 | CT-06 | La dépendance SQLite native `better-sqlite3@13.0.3` utilise les **prebuilds N-API** ; la compilation par `node-gyp` est refusée par `allowScripts`. | **Imposée** | `package.json` / `docs/status/current-state.md` |
 | CT-07 | Le build produit un artefact dans `build/` uniquement ; pas de compilation incrémentale en production.                                              | **Imposée** | `tsconfig.build.json`                           |
-| CT-08 | La version `@modelcontextprotocol/sdk` est **épinglée exactement** (`1.30.0`).                                                                      | **Imposée** | ADR-012 / ADR-013                               |
+| CT-08 | La version `@modelcontextprotocol/sdk` est **épinglée exactement** (`1.32.3`).                                                                      | **Imposée** | ADR-012 / ADR-013                               |
 
 ---
 

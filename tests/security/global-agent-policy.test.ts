@@ -534,12 +534,11 @@ describe('global agent policy — Copilot CLI', () => {
     () => {
       const sandbox = createSandbox('mcp-policy-copilot-cli-default-');
       try {
-        const result = runConfigure(sandbox, ['-FromInstaller', '-Clients', 'copilot-cli']);
+        runConfigure(sandbox, ['-FromInstaller', '-Clients', 'copilot-cli']);
         // copilot-cli's *MCP registration* may report a partial failure in this sandbox (no real
         // `copilot` executable on PATH), but the global policy file is independent of that and
         // must still be written.
         expect(existsSync(copilotCliPath(sandbox))).toBe(true);
-        void result;
       } finally {
         rmSync(sandbox.root, { recursive: true, force: true });
       }

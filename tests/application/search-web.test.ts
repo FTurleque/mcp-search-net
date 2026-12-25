@@ -299,7 +299,7 @@ describe('SearchWeb', () => {
     }
   });
 
-  it.each([
+  it.each<[label: string, error: Error]>([
     ['timeout', new RequestTimeoutError()],
     ['network outage', new ExternalServiceError('network down', 'searxng')],
   ])('uses stale search cache after a transient %s', async (_label, error) => {

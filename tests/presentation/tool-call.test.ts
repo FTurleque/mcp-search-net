@@ -194,7 +194,7 @@ describe('stable tool error mapping', () => {
     });
   });
 
-  it.each([
+  it.each<[error: Error, code: string]>([
     [new UrlSecurityError('invalid', 'INVALID_URL'), 'INVALID_URL'],
     [new UrlSecurityError('protocol', 'UNSUPPORTED_PROTOCOL'), 'UNSUPPORTED_PROTOCOL'],
     [new UrlSecurityError('blocked'), 'BLOCKED_ADDRESS'],

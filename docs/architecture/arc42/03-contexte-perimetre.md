@@ -92,7 +92,7 @@ flowchart TB
 ### Interface MCP (entrée)
 
 - **Protocole** : JSON-RPC 2.0 via STDIO
-- **SDK** : `@modelcontextprotocol/sdk@1.30.0`
+- **SDK** : `@modelcontextprotocol/sdk@1.32.3`
 - **Outils exposés** : `search_web`, `fetch_url`, `search_docs`, `list_docs`, `read_doc_section`
 - **Resources** : 4 statiques + 9 templates (`mcp-search-net://…`)
 - **Schéma de version** : `schemaVersion = "1.0"` dans les réponses JSON

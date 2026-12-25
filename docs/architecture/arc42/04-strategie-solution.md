@@ -44,7 +44,7 @@ bootstrap  →  tout (point de composition unique)
 | --------------------------- | ------------------- | -------------------------------------------------------- |
 | Node.js                     | 24 LTS (`>=24 <25`) | Runtime — imposé par ADR-001                             |
 | TypeScript                  | 5.9.3               | Langage — strict mode + ESM NodeNext                     |
-| `@modelcontextprotocol/sdk` | 1.30.0              | Transport STDIO + registration outils/resources          |
+| `@modelcontextprotocol/sdk` | 1.32.3              | Transport STDIO + registration outils/resources          |
 | `better-sqlite3`            | 13.0.3              | Cache V1 + catalogue V2, FTS5, transactions atomiques    |
 | `zod`                       | 4.x                 | Validation entrées/sorties, schémas d'outils MCP         |
 | `yaml`                      | 2.x                 | Chargement de la configuration et du registre de sources |

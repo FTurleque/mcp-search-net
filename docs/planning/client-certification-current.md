@@ -31,7 +31,7 @@ rétroactivement le SHA du runtime certifié.
 ## Couche automatisée
 
 Le gate `npm run check` construit le serveur puis exécute `npm run client:contract-report`. Cette
-sonde utilise `@modelcontextprotocol/sdk@1.30.0` avec `StdioClientTransport` et vérifie sur le binaire
+sonde utilise `@modelcontextprotocol/sdk@1.32.3` avec `StdioClientTransport` et vérifie sur le binaire
 construit :
 
 - six tools avec le profil de développement, qui active explicitement `history.exposeTool: true` : `search_web`, `fetch_url`, `search_docs`, `list_docs`, `read_doc_section`, `list_search_history` ;

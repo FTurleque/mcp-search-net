@@ -50,8 +50,7 @@ class CatalogSyncRepositoryStub {
     return this.sources;
   }
 
-  public async getDocumentByPublicId(publicId: string): Promise<CatalogDocument | undefined> {
-    void publicId;
+  public async getDocumentByPublicId(_publicId: string): Promise<CatalogDocument | undefined> {
     return this.existingDocument;
   }
 
@@ -116,10 +115,9 @@ class CatalogSyncRepositoryStub {
   }
 
   public async recordDocumentObservation(
-    documentId: number,
+    _documentId: number,
     observation: CatalogDocumentObservationInput,
   ): Promise<void> {
-    void documentId;
     this.observations.push(observation);
   }
 
