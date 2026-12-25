@@ -24,12 +24,12 @@ const crawl4aiEnvironmentName = 'MCP_CRAWL4AI_' + 'TO' + 'KEN';
 const benchmarkDate = new Date().toISOString().slice(0, 10);
 const benchmarkDataRoot = resolve('.data/benchmark-mcp-response-size');
 const outputPath = resolve(
-  'docs/planning/benchmark-results',
+  'docs/project/research/benchmark-results',
   `benchmark-mcp-response-size-${benchmarkDate}.json`,
 );
 
 await mkdir(benchmarkDataRoot, { recursive: true });
-await mkdir(resolve('docs/planning/benchmark-results'), { recursive: true });
+await mkdir(resolve('docs/project/research/benchmark-results'), { recursive: true });
 const runRoot = await mkdtemp(join(benchmarkDataRoot, 'run-'));
 const catalogPath = join(runRoot, 'catalog.db');
 let seededDocuments = 0;

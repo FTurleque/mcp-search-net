@@ -32,14 +32,14 @@ agent: project-maintainer
 
 #### Contrats publics
 
-- `search_web` et `fetch_url` : schémas Zod alignés avec `docs/reference/tools.md`
+- `search_web` et `fetch_url` : schémas Zod alignés avec `docs/developer/reference/tools.md`
 - Codes d'erreur stables documentés et cohérents avec le code
 - Champs de réponse obligatoires présents
 
 #### Documentation
 
-- `docs/reference/` : contrats, configuration, architecture, sécurité
-- `docs/planning/` : roadmap avec preuves pour chaque item ✓
+- `docs/developer/reference/`, `docs/user/configuration.md`, `docs/architecture/` : contrats, configuration, architecture, sécurité
+- `docs/project/governance/` et `docs/project/validation/` : roadmap avec preuves pour chaque item ✓
 - Liens dans `docs/README.md` valides
 
 #### Roadmap

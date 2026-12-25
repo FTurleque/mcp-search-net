@@ -81,7 +81,7 @@ docs/              ← référence, operations, développement, planification/pr
 
 ### Documentation & roadmap
 
-- [ ] `docs/reference/` aligné avec les contrats publics actuels
+- [ ] `docs/developer/reference/` aligné avec les contrats publics actuels
 - [ ] Items roadmap marqués terminés uniquement avec preuve reproductible
 - [ ] Liens `docs/README.md` valides et à jour
 

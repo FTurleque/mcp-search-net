@@ -1,6 +1,6 @@
 # Section 8 — Concepts transverses
 
-> arc42 · mcp-search-net v1.1.0 · 2026-08-08
+> arc42 · mcp-search-net 1.1.6 · 2026-12-25
 
 ---
 
@@ -35,7 +35,7 @@ Toutes les réponses JSON MCP contenant du contenu Web ou documentaire sont marq
 
 ### robots.txt
 
-Chargé depuis la racine de l'origine uniquement ; appliqué à toutes les ressources de l'origine, y compris les chemins se terminant par `/robots.txt`. Supporte les jokers `*`, l'ancre terminale `$` et la priorité `Allow` à spécificité égale. Le budget d’octets est partagé entre `robots.txt`, redirections et ressource cible ; la deadline de l’opération couvre aussi les validations initiale/finale et le fallback natif Crawl4AI.
+Décision : [SEC-0023](../adr/SEC-0023-respecter-robots-txt-avant-chaque-telechargement.md). Chargé depuis la racine de l'origine uniquement ; appliqué à toutes les ressources de l'origine, y compris les chemins se terminant par `/robots.txt`. Supporte les jokers `*`, l'ancre terminale `$` et la priorité `Allow` à spécificité égale. Le budget d’octets est partagé entre `robots.txt`, redirections et ressource cible ; la deadline de l’opération couvre aussi les validations initiale/finale et le fallback natif Crawl4AI.
 
 ---
 
@@ -43,31 +43,42 @@ Chargé depuis la racine de l'origine uniquement ; appliqué à toutes les resso
 
 ### Schéma de cache V1 (`cache.sqlite`)
 
-| Table               | Rôle                      | TTL par défaut                              |
-| ------------------- | ------------------------- | ------------------------------------------- |
-| `search_cache`      | Résultats de recherche    | 1 h                                         |
-| `content_cache`     | Contenu Markdown extrait  | 24 h (docs) / 6 h (README) / 24 h (sitemap) |
-| `schema_migrations` | Versions de migrations V1 | —                                           |
+| Table               | Rôle                                  | TTL par défaut                              |
+| ------------------- | ------------------------------------- | ------------------------------------------- |
+| `search_cache`      | Résultats de recherche                | 1 h                                         |
+| `content_cache`     | Contenu Markdown extrait              | 24 h (docs) / 6 h (README) / 24 h (sitemap) |
+| `cache_usage`       | Compteurs d'entrées et d'octets       | —                                           |
+| `schema_migrations` | Versions de migrations V1 (V001–V005) | —                                           |
 
 ### Schéma catalogue V2 (`catalog.db`)
 
-Migrations C001–C009, appliquées dans l'ordre, immuables (checksum SHA-256) :
+Migrations C001–C014, appliquées dans l'ordre, immuables (checksum SHA-256) :
 
-| Migration | Table créée / modifiée                           | Rôle                                                    |
-| --------- | ------------------------------------------------ | ------------------------------------------------------- |
-| C001      | `catalog_sources`                                | Sources documentaires                                   |
-| C002      | `documents`                                      | Documents catalogués                                    |
-| C003      | `document_versions`                              | Versions avec ETag / hash                               |
-| C004      | `document_sections`                              | Sections de contenu (≤ 12 000 chars)                    |
-| C005      | `sync_tracking`                                  | Runs de synchronisation                                 |
-| C006      | `document_section_fts` (FTS5 classique)          | Index plein texte (initial, cf. C007)                   |
-| C007      | `document_section_fts` (FTS5 contentless-delete) | Index reconstruit selon ADR-015 + triggers de cohérence |
-| C008      | Index de pagination                              | Optimisation des filtres langue/statut                  |
-| C009      | Reconstruction de `document_sections`            | Identité par occurrence ; répétitions de hash permises  |
+| Migration | Table créée / modifiée                              | Rôle                                                       |
+| --------- | --------------------------------------------------- | ---------------------------------------------------------- |
+| C001      | `catalog_sources`                                   | Sources documentaires                                      |
+| C002      | `documents`                                         | Documents catalogués                                       |
+| C003      | `document_versions`                                 | Versions avec ETag / hash                                  |
+| C004      | `document_sections`                                 | Sections de contenu (≤ 12 000 chars)                       |
+| C005      | `document_aliases`, `sync_runs`, `staleness_events` | Alias, runs et événements de péremption                    |
+| C006      | `document_section_fts` (FTS5 classique)             | Index plein texte (initial, cf. C007)                      |
+| C007      | `document_section_fts` (FTS5 contentless-delete)    | Index reconstruit selon DATA-0015 + triggers de cohérence  |
+| C008      | Index de pagination                                 | Optimisation des filtres langue/statut                     |
+| C009      | Reconstruction de `document_sections`               | Identité par occurrence ; répétitions de hash permises     |
+| C010      | `sync_runs`                                         | Type de run                                                |
+| C011      | `document_versions`                                 | Promotion de version en attente                            |
+| C012      | Index de langue                                     | Comparaison insensible à la casse                          |
+| C013      | `sync_runs`                                         | Bail et signe de vie du processus propriétaire             |
+| C014      | Déclencheurs sur `sync_runs`                        | Refus de deux synchronisations concurrentes de même portée |
+
+### Schéma du journal (`history.sqlite`)
+
+Décision : [DATA-0021](../adr/DATA-0021-tenir-un-journal-local-separe-et-optionnel.md). H001 crée `search_history`. Le journal est désactivé par défaut ; activé, il garde 90 jours et 20 000 entrées par défaut. Il stocke la requête validée, des paramètres non secrets et des métadonnées d'exécution, jamais un contenu de page ou de section.
 
 ### Politique de rétention
 
 - `cache.sqlite` : supprimable à tout moment sans perte métier.
+- `history.sqlite` : supprimable, borné en durée et en nombre d'entrées.
 - `catalog.db` : durable ; reconstruction explicite via `catalog rebuild-index`.
 
 ---
@@ -76,7 +87,7 @@ Migrations C001–C009, appliquées dans l'ordre, immuables (checksum SHA-256) :
 
 - **Contrat MCP** : `schemaVersion = "1.0"` dans toutes les réponses JSON. Évolutions compatibles uniquement tant que la version reste à `"1.0"` (champs additifs, pas de renommage ni suppression).
 - **Codes d'erreur publics** : stables par conception — `BLOCKED_ADDRESS`, `SEARCH_PROVIDER_UNAVAILABLE`, `CONTENT_PROVIDER_UNAVAILABLE`, `INVALID_ARGUMENT`, `INVALID_URL`, `REQUEST_TIMEOUT`, `RESPONSE_TOO_LARGE`, `HTTP_ERROR`, `NO_RELEVANT_CONTENT`, etc.
-- **Annotations MCP** : gelées — `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`.
+- **Annotations MCP** : décrites en [section 3.4](03-contexte-perimetre.md) ; la décision est dans [ARCH-0020](../adr/ARCH-0020-exposer-le-catalogue-par-des-outils-annotes-selon-leur-effet.md).
 
 ---
 
@@ -107,6 +118,7 @@ flowchart LR
 | SearXNG 4xx permanent   | Erreur propagée sans `STALE_FALLBACK`                                           |
 | Crawl4AI indisponible   | `CONTENT_PROVIDER_UNAVAILABLE`                                                  |
 | Cache SQLite inouvrable | Poursuite avec `DisabledCacheRepository` si `continueOnError: true`             |
+| Journal indisponible    | Recherche servie normalement ; panne écrite sur `stderr`                        |
 | Catalogue SQLite absent | Création/migrations puis vérification ; base vide saine acceptée                |
 | Catalogue incohérent    | Démarrage échoue avec `ConfigurationError` sur `stderr`                         |
 | Timeout réseau          | `RequestTimeoutError` → code `REQUEST_TIMEOUT`                                  |
@@ -124,7 +136,7 @@ Ordre de priorité (le dernier écrase) :
 3. Variables d'environnement (`MCP_*`)
 4. Paramètres d'outil entrants — dans les maxima absolus configurés
 
-Variables d'environnement supportées : `MCP_CONFIG_PATH`, `MCP_PROFILE`, `MCP_LOG_LEVEL`, `MCP_CACHE_PATH`, `MCP_CATALOG_PATH`, `MCP_OFFICIAL_SOURCES_PATH`, `MCP_SEARXNG_URL`, `MCP_CRAWL4AI_URL`, `MCP_CRAWL4AI_TOKEN`, `MCP_ALLOWED_PUBLIC_PORTS`.
+Variables d'environnement supportées : `MCP_CONFIG_PATH`, `MCP_PROFILE`, `MCP_LOG_LEVEL`, `MCP_CACHE_PATH`, `MCP_CATALOG_PATH`, `MCP_HISTORY_PATH`, `MCP_OFFICIAL_SOURCES_PATH`, `MCP_SEARXNG_URL`, `MCP_CRAWL4AI_URL`, `MCP_CRAWL4AI_TOKEN`, `MCP_ALLOWED_PUBLIC_PORTS`.
 
 ---
 
@@ -140,14 +152,14 @@ Variables d'environnement supportées : `MCP_CONFIG_PATH`, `MCP_PROFILE`, `MCP_L
 
 ## 8.9 Persistance
 
-| Données                | Stockage                         | Politique                                               |
-| ---------------------- | -------------------------------- | ------------------------------------------------------- |
-| Résultats de recherche | `cache.sqlite` / `search_cache`  | TTL 1 h, stale retention 7 j                            |
-| Contenu Web            | `cache.sqlite` / `content_cache` | TTL 6–24 h selon type                                   |
-| Sources documentaires  | `catalog.db`                     | Permanentes, CRUD CLI                                   |
-| Documents / versions   | `catalog.db`                     | Versionnés, purge explicite                             |
-| Sections de contenu    | `catalog.db`                     | ≤ 12 000 chars/section, chunking avec overlap 400 chars |
-| Index FTS5             | `catalog.db` (dérivé)            | Reconstructible (`catalog rebuild-index`)               |
+| Données                | Stockage                         | Politique                                                                                                                                         |
+| ---------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Résultats de recherche | `cache.sqlite` / `search_cache`  | TTL 1 h, stale retention 7 j                                                                                                                      |
+| Contenu Web            | `cache.sqlite` / `content_cache` | TTL 6–24 h selon type                                                                                                                             |
+| Sources documentaires  | `catalog.db`                     | Permanentes, CRUD CLI                                                                                                                             |
+| Documents / versions   | `catalog.db`                     | Versionnés, purge explicite                                                                                                                       |
+| Sections de contenu    | `catalog.db`                     | ≤ 12 000 chars/section, morceaux recouvrants de 400 caractères ([DATA-0024](../adr/DATA-0024-decouper-les-sections-longues-avec-recouvrement.md)) |
+| Index FTS5             | `catalog.db` (dérivé)            | Reconstructible (`catalog rebuild-index`)                                                                                                         |
 
 Les deux namespaces du cache partagent une limite LRU globale de 2 000 entrées et 256 Mio de
 payloads JSON sérialisés par défaut. La rétention stale est appliquée avant ces deux bornes.
@@ -159,8 +171,8 @@ payloads JSON sérialisés par défaut. La rétention stale est appliquée avant
 | Opération                   | Mesure observée                              | Seuil          |
 | --------------------------- | -------------------------------------------- | -------------- |
 | FTS5/BM25 p50               | 0,79 ms (10 000 sections, V2.13)             | —              |
-| FTS5/BM25 p95               | 17,3 ms (10 000 sections, V2.13)             | ≤ 150 ms       |
-| Recall@10 FTS5              | 0,617 (V2.13, corpus synthétique)            | —              |
+| FTS5/BM25 p95               | 17,2 ms (10 000 sections, V2.13)             | ≤ 150 ms       |
+| Recall@10 FTS5              | 0,74 (V2.13) ; 0,617 (benchmark #32)         | —              |
 | Recall@10 embeddings locaux | 0,853 (benchmark #32, prototype non intégré) | —              |
 | Download max                | 10 Mo                                        | Limite absolue |
 | Timeout fetch               | 20 s                                         | Limite absolue |
@@ -172,7 +184,7 @@ payloads JSON sérialisés par défaut. La rétention stale est appliquée avant
 - `better-sqlite3` est synchrone ; les opérations SQLite ne sont pas concurrentes au sein d'un même processus Node.js.
 - La passerelle HTTP limite la concurrence à `maxConcurrency` connexions simultanées (défaut : 4).
 - L'historique de throttling par origine est borné par un cache LRU pour éviter la croissance mémoire illimitée.
-- Un `FileLeaselock` protège les opérations CLI de catalogue contre les exécutions simultanées.
+- Un `FileLeaseLock` protège les opérations CLI de catalogue contre les exécutions simultanées.
 
 ---
 

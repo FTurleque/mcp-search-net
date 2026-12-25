@@ -4,7 +4,9 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { CatalogRepository } from '../../application/ports/catalog-repository.js';
 import type { Logger } from '../../application/ports/logger.js';
 import type { FetchUrl } from '../../application/use-cases/fetch-url.js';
+import type { ListCatalogDocuments } from '../../application/use-cases/list-catalog-documents.js';
 import type { ListSearchHistory } from '../../application/use-cases/list-search-history.js';
+import type { ReadCatalogSection } from '../../application/use-cases/read-catalog-section.js';
 import type { SearchWeb } from '../../application/use-cases/search-web.js';
 import { registerCatalogResources } from './catalog-resources.js';
 import type { SearchCatalogDocumentsExecutor } from './catalog-tools-registration.js';
@@ -31,6 +33,8 @@ export interface McpServerDependencies {
   readonly searchWeb: SearchWeb;
   readonly fetchUrl: FetchUrl;
   readonly catalogRepository: CatalogRepository;
+  readonly listCatalogDocuments: ListCatalogDocuments;
+  readonly readCatalogSection: ReadCatalogSection;
   readonly searchCatalogDocuments: SearchCatalogDocumentsExecutor;
   readonly listSearchHistory: ListSearchHistory;
   readonly config: McpPresentationConfig;

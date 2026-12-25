@@ -1,6 +1,6 @@
 # Section 10 — Exigences qualité
 
-> arc42 · mcp-search-net v1.1.0 · 2026-08-08
+> arc42 · mcp-search-net 1.1.6 · 2026-12-25
 
 Les scénarios détaillés se trouvent aussi dans [`../quality/scenarios.md`](../quality/scenarios.md).
 
@@ -93,15 +93,15 @@ Les scénarios détaillés se trouvent aussi dans [`../quality/scenarios.md`](..
 
 ### Q3-S1 — Frontière domaine/infrastructure (Maintenabilité)
 
-| Champ                       | Valeur                                                     |
-| --------------------------- | ---------------------------------------------------------- |
-| **Stimulus**                | Modification d'un adaptateur infrastructure                |
-| **Environnement**           | CI (tout commit vers `master` ou PR)                       |
-| **Réponse attendue**        | `grep -r "from.*infrastructure" src/domain/` retourne vide |
-| **Mesure**                  | Zéro violation de la règle d'import                        |
-| **Seuil**                   | 0 violation                                                |
-| **Méthode de vérification** | `npm run check:ci-hygiene`                                 |
-| **Propriétaire**            | CI                                                         |
+| Champ                       | Valeur                                                         |
+| --------------------------- | -------------------------------------------------------------- |
+| **Stimulus**                | Modification d'un adaptateur infrastructure                    |
+| **Environnement**           | CI (tout commit vers `master` ou PR)                           |
+| **Réponse attendue**        | `tests/architecture/hexagonal-import-boundaries.test.ts` passe |
+| **Mesure**                  | Zéro violation de la règle d'import                            |
+| **Seuil**                   | 0 violation                                                    |
+| **Méthode de vérification** | `npm run check:ci-hygiene`                                     |
+| **Propriétaire**            | CI                                                             |
 
 ---
 

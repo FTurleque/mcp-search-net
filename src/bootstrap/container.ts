@@ -1,5 +1,7 @@
 import { FetchUrl } from '../application/use-cases/fetch-url.js';
+import { ListCatalogDocuments } from '../application/use-cases/list-catalog-documents.js';
 import { ListSearchHistory } from '../application/use-cases/list-search-history.js';
+import { ReadCatalogSection } from '../application/use-cases/read-catalog-section.js';
 import { TrackedSearchCatalogDocuments } from '../application/use-cases/tracked-search-catalog-documents.js';
 import { TrackedSearchWeb } from '../application/use-cases/tracked-search-web.js';
 import { DisabledCacheRepository } from '../application/ports/cache-repository.js';
@@ -90,6 +92,8 @@ export function createContainer(loaded: LoadedConfiguration) {
     searchWeb,
     fetchUrl,
     catalogRepository: catalog,
+    listCatalogDocuments: new ListCatalogDocuments(catalog),
+    readCatalogSection: new ReadCatalogSection(catalog),
     searchCatalogDocuments,
     listSearchHistory,
     config,

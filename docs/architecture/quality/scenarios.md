@@ -1,6 +1,6 @@
 # Scénarios qualité détaillés
 
-> mcp-search-net v1.1.0 · 2026-08-08
+> mcp-search-net 1.1.6 · 2026-12-25
 
 Ce fichier complète la [section 10 — Exigences qualité](../arc42/10-exigences-qualite.md) avec des scénarios supplémentaires et les scénarios de changement.
 
@@ -60,7 +60,7 @@ Ce fichier complète la [section 10 — Exigences qualité](../arc42/10-exigence
 
 ### QC-04 — Intégration d'embeddings locaux (prototype)
 
-**Contexte** : Prototype vectoriel autorisé par ADR-018 décidé intégrable.
+**Contexte** : Prototype vectoriel autorisé par BE-0018 décidé intégrable.
 **Stimulus** : Nouvel ADR d'intégration, nouveau port `VectorIndex`.
 **Impact attendu** : Nouvelle couche infrastructure, rebuild de l'index, packaging Windows/Docker, redistribution du modèle.
 **Risque** : Mémoire, offline, licence du modèle, budget CI.
@@ -77,7 +77,7 @@ Ce fichier complète la [section 10 — Exigences qualité](../arc42/10-exigence
 **Mitigation** : après ouverture et migrations, `PRAGMA integrity_check`,
 `PRAGMA foreign_key_check` et les invariants current/sections/FTS sont vérifiés avant exposition du
 serveur MCP ; restauration depuis backup (`catalog backup`).
-**Note** : À la différence du cache, `catalog.db` n'a pas de mode `continueOnError` — c'est intentionnel (ADR-014).
+**Note** : À la différence du cache, `catalog.db` n'a pas de mode `continueOnError` — c'est intentionnel (DATA-0014).
 
 ### QD-02 — Crawl4AI retourne du contenu malveillant
 

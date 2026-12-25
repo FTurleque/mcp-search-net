@@ -27,7 +27,13 @@ activée via les secrets de certificat configurés dans GitHub Actions, une sign
 horodatée est exigée avant publication ; une publication volontaire sans Authenticode reste
 supportée mais n'offre pas la même preuve d'identité d'éditeur qu'un setup signé. L’état courant
 autoritatif est décrit dans
-[`docs/status/current-state.md`](docs/status/current-state.md).
+[`docs/project/governance/current-state.md`](docs/project/governance/current-state.md).
+
+## Documentation
+
+[`docs/README.md`](docs/README.md) oriente selon le besoin : [utiliser](docs/user/README.md),
+[développer](docs/developer/README.md), [comprendre l'architecture](docs/architecture/README.md),
+[suivre le projet](docs/project/README.md).
 
 ## Architecture
 
@@ -177,7 +183,7 @@ Exécution Node locale, après `npm run build` :
 Les resources catalogue sont un canal read-only complémentaire ; leur affichage et leur exploitation
 directe dépendent du client MCP. Le workflow portable recommandé reste `search_docs`, sélection de
 1 à 3 résultats, puis `read_doc_section`. Voir
-[Configurer un client MCP](docs/getting-started/clients-mcp.md).
+[Configurer un client MCP](docs/user/clients-mcp.md).
 
 ## Configuration
 
@@ -218,7 +224,7 @@ La V2 intégrée fournit :
 - recherche locale FTS5/BM25 ;
 - synchronisation contrôlée avec ETag, Last-Modified, hash du payload HTTP brut, observations `304`,
   aliases, événements de staleness et redirections permanentes ;
-- outils MCP read-only `search_docs`, `list_docs` et `read_doc_section` ;
+- outils MCP sans mutation du catalogue `search_docs`, `list_docs` et `read_doc_section` ;
 - historique local persistant initialisé par `H001__create_search_history.sql`, activable séparément,
   et exposition read-only optionnelle via `list_search_history` ;
 - resources MCP read-only paginées pour catalogue, sources, documents, versions et sections, avec

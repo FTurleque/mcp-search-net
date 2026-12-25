@@ -11,6 +11,9 @@ export default tseslint.config(
       'node_modules/**',
       '.data/**',
       '.claude/worktrees/**',
+      // Règles Archgate : exécutées par sa CLI, typées par docs/architecture/adr/tsconfig.json.
+      'docs/architecture/**/*.ts',
+      '.archgate/**',
       'eslint.config.mjs',
     ],
   },

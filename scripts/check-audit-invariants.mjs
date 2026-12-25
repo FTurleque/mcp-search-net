@@ -12,9 +12,9 @@ const composeHybrid = readText('compose.hybrid.yaml');
 const ci = readText('.github/workflows/ci.yml');
 const releaseWorkflow = readText('.github/workflows/release-windows.yml');
 const dockerfile = readText('Dockerfile');
-const security = readText('docs/reference/security.md');
-const currentState = readText('docs/status/current-state.md');
-const adr018 = readText('docs/adr/ADR-018-local-embeddings-evaluation.md');
+const security = readText('docs/developer/reference/security.md');
+const currentState = readText('docs/project/governance/current-state.md');
+const adr018 = readText('docs/architecture/adr/BE-0018-local-embeddings-evaluation.md');
 const installerBuilder = readText('scripts/release/build-windows-installer.ps1');
 const installerTemplate = readText('packaging/windows/mcp-search-net-installer.iss.template');
 const configureInstall = readText('packaging/windows/configure-install.ps1');
@@ -458,7 +458,7 @@ assert(
   'benchmark V2: 10 requêtes multi-document minimum attendues',
 );
 for (const invariant of [
-  '**Statut** : Accepté',
+  '**Statut : acceptée',
   "l'intégration runtime reste `NON`",
   'recommendation: prototype-local-vector-index',
   'adoptEmbeddingRuntimeNow: false',

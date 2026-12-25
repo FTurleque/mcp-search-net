@@ -7,7 +7,7 @@
     "os": "Windows 10",
     "nodeVersion": "24.18.0"
   },
-  "sourceDocument": "docs/planning/client-certification-current.md",
+  "sourceDocument": "docs/project/validation/client-certification-current.md",
   "clients": [
     {
       "name": "Claude Code",

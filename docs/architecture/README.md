@@ -1,10 +1,10 @@
 # Documentation d'architecture — mcp-search-net
 
-> Version documentaire : 1.1.0 · Méthode : arc42 + C4 · Diagrammes : Mermaid
+> Version documentaire : 1.1.6 · Méthode : arc42 + C4 · Diagrammes : Mermaid
 
 ## Finalité
 
-Ce dossier contient la documentation d'architecture du serveur MCP `mcp-search-net`, organisée selon le template arc42 et illustrée par des diagrammes C4 en Mermaid. Il n'est pas une source de vérité sur l'état de livraison ; l'état autoritatif est [`docs/status/current-state.md`](../status/current-state.md). La certification native des clients MCP est suivie séparément dans [`docs/planning/client-certification-current.md`](../planning/client-certification-current.md).
+Ce dossier contient la documentation d'architecture du serveur MCP `mcp-search-net`, organisée selon le template arc42 et illustrée par des diagrammes C4 en Mermaid. Il n'est pas une source de vérité sur l'état de livraison ; l'état autoritatif est [`docs/project/governance/current-state.md`](../project/governance/current-state.md). La certification native des clients MCP est suivie séparément dans [`docs/project/validation/client-certification-current.md`](../project/validation/client-certification-current.md).
 
 ## Structure
 
@@ -24,10 +24,8 @@ docs/architecture/
 │   ├── 10-exigences-qualite.md        # section 10 — scénarios qualité avec seuils mesurés
 │   ├── 11-risques-dette.md            # section 11 — risques et dette technique
 │   └── 12-glossaire.md               # section 12 — termes et acronymes
-├── adr/
-│   ├── README.md         # index des ADR de ce dossier (les ADR historiques sont dans docs/adr/)
-│   └── template.md       # gabarit d'ADR
-├── diagrams/             # réservé aux diagrammes exportés si besoin
+├── overview.md           # synthèse des flux et du catalogue
+├── adr/                  # registre lu par Archgate : ADR, règles, index et gabarits
 ├── quality/
 │   └── scenarios.md      # scénarios qualité détaillés
 └── risks/
@@ -51,4 +49,5 @@ docs/architecture/
 
 - Chaque information non vérifiable dans le code source est marquée **Hypothèse à valider**.
 - Les noms d'éléments dans les diagrammes correspondent exactement aux noms de fichiers et de classes du code.
-- Les ADR historiques se trouvent dans [`docs/adr/`](../adr/) ; les nouveaux ADR doivent y être créés.
+- Les décisions en vigueur sont dans [`adr/`](adr/README.md) ; les décisions remplacées sont [archivées](../project/history/adr/README.md).
+- Les vues structurelles utilisent C4 en Mermaid, les vues d'exécution `sequenceDiagram`.

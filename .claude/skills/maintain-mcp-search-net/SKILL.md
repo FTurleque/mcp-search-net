@@ -24,7 +24,7 @@ description: Maintenir, auditer, déboguer, sécuriser, tester, documenter et fa
 
 Lire [project-map.md](references/project-map.md) pour l'architecture, les commandes et la propriété. Lire [security-checklist.md](references/security-checklist.md) pour tout travail lié aux URLs, HTTP, Crawl4AI, Docker, cache, journalisation, dépendances ou secrets.
 
-**Anti-dérive** : `AGENTS.md`, `CLAUDE.md` et `docs/reference/tools.md`
+**Anti-dérive** : `AGENTS.md`, `CLAUDE.md` et `docs/developer/reference/tools.md`
 sont des sources de vérité redondantes pour l'inventaire des outils/resources publics et le tableau
 des boundaries de couches. Toute modification de contrat public doit toucher les trois en une
 seule fois, validée par `npm run docs:check` (fonctions `validatePublicContractInventory` et

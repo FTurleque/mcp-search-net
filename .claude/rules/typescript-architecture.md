@@ -32,13 +32,13 @@ interface SearchResult {
 
 ### Boundaries de couches — règle d'import
 
-| Couche             | Peut importer                 | Ne peut jamais importer                                                         |
-| ------------------ | ----------------------------- | ------------------------------------------------------------------------------- |
-| `domain`           | Rien d'externe                | `infrastructure`, `presentation`, MCP SDK, SQLite, YAML, Zod, SearXNG, Crawl4AI |
-| `application`      | `domain`                      | `infrastructure`, MCP SDK, SQLite, HTTP, DNS                                    |
-| `infrastructure`   | `domain`, `application/ports` | `presentation`, `bootstrap`                                                     |
-| `presentation/mcp` | `domain`, `application`       | `infrastructure` directement (via use cases)                                    |
-| `bootstrap`        | Tout                          | (point de composition uniquement)                                               |
+| Couche             | Peut importer           | Ne peut jamais importer                                                         |
+| ------------------ | ----------------------- | ------------------------------------------------------------------------------- |
+| `domain`           | Rien d'externe          | `infrastructure`, `presentation`, MCP SDK, SQLite, YAML, Zod, SearXNG, Crawl4AI |
+| `application`      | `domain`                | `infrastructure`, MCP SDK, SQLite, HTTP, DNS                                    |
+| `infrastructure`   | `domain`, `application` | `presentation`, `bootstrap`                                                     |
+| `presentation/mcp` | `domain`, `application` | `infrastructure` directement (via use cases)                                    |
+| `bootstrap`        | Tout                    | (point de composition uniquement)                                               |
 
 **Vérification** : `grep -r "from.*infrastructure" src/domain/` doit retourner vide.
 

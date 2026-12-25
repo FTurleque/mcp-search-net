@@ -13,7 +13,7 @@ const benchmarkDataRoot = resolve('.data/benchmark-mcp-response-size');
 const benchmarkCatalogPath = resolve(benchmarkDataRoot, 'catalog.db');
 const benchmarkCachePath = resolve(benchmarkDataRoot, 'cache.sqlite');
 const outputPath = resolve(
-  'docs/planning/benchmark-results',
+  'docs/project/research/benchmark-results',
   `benchmark-mcp-response-size-${benchmarkDate}.json`,
 );
 
@@ -21,7 +21,7 @@ const client = new Client({ name: 'mcp-search-net-response-size-benchmark', vers
 
 try {
   await mkdir(benchmarkDataRoot, { recursive: true });
-  await mkdir(resolve('docs/planning/benchmark-results'), { recursive: true });
+  await mkdir(resolve('docs/project/research/benchmark-results'), { recursive: true });
   await copyFile(sourceCatalogPath, benchmarkCatalogPath);
 
   const transport = new StdioClientTransport({

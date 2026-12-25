@@ -32,7 +32,8 @@ const warmupRounds = positiveInteger(args.warmupRounds, 2);
 const catalogPath = resolve(root, args.path ?? '.data/benchmark-v2-search-quality.db');
 const outputPath = resolve(
   root,
-  args.output ?? `docs/planning/benchmark-results/benchmark-v2-search-quality-${today()}.json`,
+  args.output ??
+    `docs/project/research/benchmark-results/benchmark-v2-search-quality-${today()}.json`,
 );
 
 resetCatalog(catalogPath);

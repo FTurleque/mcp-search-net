@@ -2,7 +2,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import process from 'node:process';
 
-const currentStatePath = resolve(import.meta.dirname, '..', 'docs/status/current-state.md');
+const currentStatePath = resolve(
+  import.meta.dirname,
+  '..',
+  'docs/project/governance/current-state.md',
+);
 const projectMapPath = resolve(
   import.meta.dirname,
   '..',

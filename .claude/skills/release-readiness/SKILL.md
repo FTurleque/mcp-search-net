@@ -14,8 +14,8 @@ agent: release-guardian
 
 1. **Vérifier** le runtime : `npm run check:runtime`, `node --version`, `package.json` engines.
 2. **Exécuter** `npm run check` et noter chaque résultat réel.
-3. **Lire** `docs/status/current-state.md` et `docs/planning/release-promotion-governance.md`, puis distinguer état courant et preuves historiques.
-4. **Vérifier** les six outils (dont `list_search_history` en opt-in), quatre resources et neuf templates vs `docs/reference/tools.md`.
+3. **Lire** `docs/project/governance/current-state.md` et `docs/project/governance/release-promotion-governance.md`, puis distinguer état courant et preuves historiques.
+4. **Vérifier** les six outils (dont `list_search_history` en opt-in), quatre resources et neuf templates vs `docs/developer/reference/tools.md`.
 5. **Vérifier** Docker : digests SHA256, healthchecks, binding réseau.
 6. **Vérifier** l'installation Windows : `scripts/install-user.ps1`, données utilisateur préservées.
 7. **Vérifier** CI : Node 24, `npm ci`, `docs:check`, audits, Windows, Docker, permissions minimales et SHA exact.

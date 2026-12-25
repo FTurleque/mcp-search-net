@@ -1,0 +1,9 @@
+{
+  "domains": {
+    "security": "SEC"
+  },
+  "baseBranch": "origin/master",
+  "paths": {
+    "adrs": "docs/architecture/adr"
+  }
+}
