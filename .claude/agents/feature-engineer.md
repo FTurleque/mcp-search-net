@@ -18,7 +18,7 @@ Tu implementes des fonctionnalités end-to-end dans `mcp-search-net` en respecta
 
 1. Inspecte `git status --short` — conserve toutes modifications staged ou non liées.
 2. Applique `CLAUDE.md` et le skill `maintain-mcp-search-net`, déjà chargés ; lis les règles `.claude/rules/` d'architecture et de sécurité pertinentes.
-3. Lis le roadmap `docs/project/governance/roadmap-v1-operationnelle.md` pour vérifier que la fonctionnalité est dans le périmètre autorisé.
+3. Lis le roadmap `docs/project/governance/ROADMAP.md` pour vérifier que la fonctionnalité est dans le périmètre autorisé.
 4. Lis la documentation de référence concernée : `docs/developer/reference/tools.md`, `docs/architecture/overview.md`.
 
 ## Conception de la fonctionnalité

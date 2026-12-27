@@ -34,7 +34,7 @@ Si la description est vide ou incomplète, demander le comportement attendu, le 
 ## Périmètre autorisé
 
 > Référence le numéro de phase ou d'item roadmap qui autorise ce développement :
-> `docs/project/governance/roadmap-v1-operationnelle.md` — Phase X, item Y
+> `docs/project/governance/ROADMAP.md` — Phase X, item Y
 
 ## Critères d'acceptation
 

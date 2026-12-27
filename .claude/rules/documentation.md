@@ -129,16 +129,16 @@ Voir [configuration](https://github.com/user/mcp-search-net/blob/main/docs/user/
 
 ## Mise à jour obligatoire
 
-| Modification du code              | Documentation à mettre à jour                                                                            |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Nouveau paramètre outil           | `docs/developer/reference/tools.md`                                                                      |
-| Nouveau champ de configuration    | `docs/user/configuration.md`                                                                             |
-| Nouveau code d'erreur public      | `docs/developer/reference/tools.md#codes-derreur`                                                        |
-| Nouveau service ou container      | `docs/architecture/overview.md`                                                                          |
-| Nouvelle variable d'environnement | `docs/user/configuration.md`                                                                             |
-| Nouvelle limitation de sécurité   | `docs/developer/reference/security.md`                                                                   |
-| Phase roadmap complétée           | `docs/project/governance/roadmap-v1-operationnelle.md` + `docs/project/validation/validation-phase-X.md` |
-| Nouvel outil/resource MCP public  | `docs/developer/reference/tools.md`, `README.md`, `AGENTS.md`, `CLAUDE.md` (simultanément)               |
+| Modification du code              | Documentation à mettre à jour                                                              |
+| --------------------------------- | ------------------------------------------------------------------------------------------ |
+| Nouveau paramètre outil           | `docs/developer/reference/tools.md`                                                        |
+| Nouveau champ de configuration    | `docs/user/configuration.md`                                                               |
+| Nouveau code d'erreur public      | `docs/developer/reference/tools.md#codes-derreur`                                          |
+| Nouveau service ou container      | `docs/architecture/overview.md`                                                            |
+| Nouvelle variable d'environnement | `docs/user/configuration.md`                                                               |
+| Nouvelle limitation de sécurité   | `docs/developer/reference/security.md`                                                     |
+| Phase roadmap complétée           | `docs/project/governance/ROADMAP.md` + `docs/project/validation/validation-phase-X.md`     |
+| Nouvel outil/resource MCP public  | `docs/developer/reference/tools.md`, `README.md`, `AGENTS.md`, `CLAUDE.md` (simultanément) |
 
 ## Garde-fous non contournables
 

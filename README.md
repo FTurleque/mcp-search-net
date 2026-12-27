@@ -27,7 +27,7 @@ activée via les secrets de certificat configurés dans GitHub Actions, une sign
 horodatée est exigée avant publication ; une publication volontaire sans Authenticode reste
 supportée mais n'offre pas la même preuve d'identité d'éditeur qu'un setup signé. L’état courant
 autoritatif est décrit dans
-[`docs/project/governance/current-state.md`](docs/project/governance/current-state.md).
+[`docs/project/governance/current-state.md`](docs/project/governance/current-state.md). La suite est dans la [feuille de route](docs/project/governance/ROADMAP.md).
 
 ## Documentation
 

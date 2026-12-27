@@ -13,7 +13,7 @@ disable-model-invocation: true
 
 Phase demandée : $ARGUMENTS
 
-Sans phase indiquée, prendre la première phase incomplète de `docs/project/governance/roadmap-v1-operationnelle.md`.
+Sans phase indiquée, prendre la première phase incomplète de `docs/project/governance/ROADMAP.md`.
 
 ## Ce que l'agent doit faire
 
