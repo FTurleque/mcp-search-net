@@ -1,7 +1,7 @@
 # Roadmap V2 — Catalogue documentaire et recherche avancée
 
 > **Statut courant** : candidat `1.1.0` en qualification finale, non publié. Le verdict et les gates
-> du checkout sont centralisés dans [`docs/project/governance/current-state.md`](current-state.md).
+> du checkout sont centralisés dans [`docs/project/governance/current-state.md`](../governance/current-state.md).
 >
 > **Dernière preuve historique** : 2026-07-29 — V2.13 qualifiée exact-head, mergée dans
 > `feat/v2-catalog-storage` via PR #24 et réconciliée post-merge ; prochain jalon : V2.14 / #17.

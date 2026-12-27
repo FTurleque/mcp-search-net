@@ -40,7 +40,7 @@ Node.js 24 est obligatoire. Utiliser des chemins Vitest ciblés pendant l'itéra
 
 ## Références principales
 
-- Roadmap : `docs/project/governance/roadmap-v1-operationnelle.md`
+- Roadmap : `docs/project/governance/ROADMAP.md`
 - Contrats des outils : `docs/developer/reference/tools.md`
 - Architecture : `docs/architecture/overview.md`
 - Sécurité : `docs/developer/reference/security.md`

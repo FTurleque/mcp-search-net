@@ -9,4 +9,4 @@ Par où entrer, selon ce que vous voulez faire.
 | comprendre l'architecture et les décisions     | [architecture/](architecture/README.md) |
 | connaître l'état, les priorités et les preuves | [project/](project/README.md)           |
 
-Pages les plus demandées : [installation Windows](user/installation-windows.md), [contrat des outils MCP](developer/reference/tools.md), [dépannage](user/troubleshooting.md), [état courant](project/governance/current-state.md).
+Pages les plus demandées : [installation Windows](user/installation-windows.md), [contrat des outils MCP](developer/reference/tools.md), [dépannage](user/troubleshooting.md), [état courant](project/governance/current-state.md), [feuille de route](project/governance/ROADMAP.md).
